@@ -26,6 +26,7 @@ import { ScamAcademyScreen } from './screens/ScamAcademyScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { FamilyHelpScreen } from './screens/FamilyHelpScreen';
 import { VerifyHistoryScreen } from './screens/VerifyHistoryScreen';
+import type { VerifyAnalysis } from './utils/aiVerify';
 import { stopSpeaking } from './utils/speech';
 
 const STORAGE_KEYS = {
@@ -71,6 +72,9 @@ export default function App() {
   const [resultStatus, setResultStatus] = useState<VerifyStatus>('red');
   const [resultTitle, setResultTitle] = useState(
     '「名醫推薦神奇降血糖茶」影片'
+  );
+  const [resultAnalysis, setResultAnalysis] = useState<VerifyAnalysis | null>(
+    null
   );
 
   const [fontSize, setFontSize] = useState<FontSizeOption>(() => {
@@ -174,6 +178,7 @@ export default function App() {
   const handleSubmitVerification = (status: VerifyStatus, title: string) => {
     setResultStatus(status);
     setResultTitle(title);
+    setResultAnalysis(null);
     const newRecord: HistoryItem = {
       id: `item-${Date.now()}`,
       status,
@@ -185,9 +190,14 @@ export default function App() {
     navigateTo('verify-result');
   };
 
-  const handleViewResult = (status: VerifyStatus, title: string) => {
+  const handleViewResult = (
+    status: VerifyStatus,
+    title: string,
+    analysis?: VerifyAnalysis
+  ) => {
     setResultStatus(status);
     setResultTitle(title);
+    setResultAnalysis(analysis ?? null);
     navigateTo('verify-result');
   };
 
@@ -247,6 +257,7 @@ export default function App() {
             title={resultTitle}
             autoRead={autoRead}
             shareWarningEnabled={shareWarning}
+            customAnalysis={resultAnalysis}
             backLabel={
               previousScreen === 'voice-assistant'
                 ? '返回語音小幫手'

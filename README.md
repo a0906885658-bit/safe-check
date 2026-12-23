@@ -148,6 +148,27 @@ git push origin main
 
 ---
 
+## 5. AI 精準回答後端代理設定（Vercel + Gemini API）
+
+為避免將 `GEMINI_API_KEY` 暴露在公開的前端程式碼中，專案已內建輕量後端代理 [`api/verify.ts`](api/verify.ts) 與 [`vercel.json`](vercel.json)：
+
+- **未設定 AI 後端前**：語音小幫手會自動使用 [`src/utils/aiVerify.ts`](src/utils/aiVerify.ts) 內建的多主題智慧分類回覆（涵蓋投資詐騙、假檢警、借錢／ATM／驗證碼、一頁式網購／釣魚連結、政府官方資訊、健康偏方／用藥、日常問候等），不會再全部回同一句話。
+- **啟用真實 Gemini AI（建議・免費又安全）**：
+  1. 前往 [Google AI Studio](https://aistudio.google.com/apikey) 取得一組 `GEMINI_API_KEY`。
+  2. 前往 [Vercel](https://vercel.com/) 用 GitHub 登入並匯入 `a0906885658-bit/safe-check`。
+  3. 在 Vercel 的 **Settings → Environment Variables** 新增：
+     - `GEMINI_API_KEY`：你的 Gemini API Key
+     - （選填）`GEMINI_MODEL`：預設為 `gemini-2.5-flash`
+     - （選填）`ALLOWED_ORIGINS`：額外允許的網域（預設已允許 `https://a0906885658-bit.github.io`）
+  4. 按 **Deploy** 部署完成後，你會拿到一個網址（例如 `https://safe-check-xxxx.vercel.app`）。
+  5. **方式一（直接使用 Vercel 網址）**：開啟 `https://safe-check-xxxx.vercel.app`，前後端同網域會自動呼叫 `/api/verify`，立刻可用真實 AI！
+  6. **方式二（繼續使用 GitHub Pages 網址）**：前往 GitHub Repo 的 **Settings → Secrets and variables → Actions → Variables**，新增 Repository variable：
+     - Name：`VITE_AI_API_URL`
+     - Value：`https://safe-check-xxxx.vercel.app/api/verify`
+     接著到 Actions 重新執行部署，GitHub Pages 就會透過 CORS 安全呼叫 Vercel 的 Gemini AI 代理！
+
+---
+
 ## 驗證紀錄（2026-12-23）
 
 - `npm install`：成功安裝，共 42 個新增套件（總計 49 個 audited），**0 vulnerabilities**。

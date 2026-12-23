@@ -5,6 +5,7 @@ import {
   type VerifyStatus,
 } from '../data/anxinData';
 import { PageHeader } from '../components/PageHeader';
+import type { VerifyAnalysis } from '../utils/aiVerify';
 import { speakText, stopSpeaking } from '../utils/speech';
 
 interface VerifyResultScreenProps {
@@ -13,6 +14,7 @@ interface VerifyResultScreenProps {
   autoRead: boolean;
   shareWarningEnabled: boolean;
   backLabel?: string;
+  customAnalysis?: VerifyAnalysis | null;
   onBack: () => void;
   onNavigate: (screen: ScreenId) => void;
   onShareClick: () => void;
@@ -49,6 +51,7 @@ export function VerifyResultScreen({
   autoRead,
   shareWarningEnabled,
   backLabel = '返回影片查證',
+  customAnalysis = null,
   onBack,
   onNavigate,
   onShareClick,
@@ -57,7 +60,18 @@ export function VerifyResultScreen({
   const [speaking, setSpeaking] = useState(false);
   const [shareToast, setShareToast] = useState('');
 
-  const data = CASE_DATA[status];
+  const baseData = CASE_DATA[status];
+  const data = customAnalysis
+    ? {
+        badgeLabel: baseData.badgeLabel,
+        headline: customAnalysis.headline,
+        description: customAnalysis.description,
+        reasons: customAnalysis.reasons,
+        sources: customAnalysis.sources,
+        speech: customAnalysis.reply.replace(/[「」]/g, ''),
+        icon: baseData.icon,
+      }
+    : baseData;
   const style = STATUS_STYLE[status];
 
   useEffect(() => {
@@ -65,7 +79,7 @@ export function VerifyResultScreen({
     setSpeaking(false);
     setShareToast('');
     if (autoRead) {
-      const started = speakText(CASE_DATA[status].speech, () =>
+      const started = speakText(data.speech, () =>
         setSpeaking(false)
       );
       if (started) setSpeaking(true);
@@ -73,7 +87,7 @@ export function VerifyResultScreen({
     return () => {
       stopSpeaking();
     };
-  }, [status, autoRead]);
+  }, [status, autoRead, data.speech]);
 
   const handleToggleSpeak = () => {
     if (speaking) {

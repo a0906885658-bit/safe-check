@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  IMAGES,
-  evaluateVoiceTranscript,
-  type VerifyStatus,
-} from '../data/anxinData';
+import { IMAGES, type VerifyStatus } from '../data/anxinData';
 import { PageHeader } from '../components/PageHeader';
 import { SafeImage } from '../components/SafeImage';
+import {
+  analyzeVoiceQuestion,
+  type VerifyAnalysis,
+} from '../utils/aiVerify';
 import { speakText, stopSpeaking } from '../utils/speech';
 
 interface VoiceAssistantScreenProps {
   autoRead: boolean;
   onBack: () => void;
-  onViewFullResult: (status: VerifyStatus, title: string) => void;
+  onViewFullResult: (
+    status: VerifyStatus,
+    title: string,
+    analysis: VerifyAnalysis
+  ) => void;
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -45,17 +49,13 @@ interface SpeechRecognitionLike {
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
-interface VoiceResult {
-  status: VerifyStatus;
-  title: string;
+interface VoiceResult extends VerifyAnalysis {
   transcript: string;
-  reply: string;
 }
 
 const LIGHT_CONFIG: Record<
   VerifyStatus,
   {
-    lightName: string;
     shortBadge: string;
     card: string;
     circle: string;
@@ -66,7 +66,6 @@ const LIGHT_CONFIG: Record<
   }
 > = {
   green: {
-    lightName: '綠燈',
     shortBadge: '綠燈・安全通過',
     card: 'bg-success-container text-on-success-container border-success',
     circle: 'bg-success text-on-success',
@@ -76,7 +75,6 @@ const LIGHT_CONFIG: Record<
     textAccent: 'text-success',
   },
   yellow: {
-    lightName: '黃燈',
     shortBadge: '黃燈・多留心確認',
     card: 'bg-warning-container text-on-warning-container border-warning',
     circle: 'bg-warning text-on-warning',
@@ -86,7 +84,6 @@ const LIGHT_CONFIG: Record<
     textAccent: 'text-warning',
   },
   red: {
-    lightName: '紅燈',
     shortBadge: '紅燈・請特別小心',
     card: 'bg-light-error-container text-light-on-error-container border-light-error',
     circle: 'bg-light-error text-light-on-error',
@@ -103,6 +100,7 @@ export function VoiceAssistantScreen({
   onViewFullResult,
 }: VoiceAssistantScreenProps) {
   const [recording, setRecording] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
   const [reading, setReading] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -113,9 +111,12 @@ export function VoiceAssistantScreen({
   const latestTranscriptRef = useRef('');
   const finalizedRef = useRef(false);
   const errorOccurredRef = useRef(false);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       stopSpeaking();
       finalizedRef.current = true;
       try {
@@ -136,7 +137,7 @@ export function VoiceAssistantScreen({
     }
   };
 
-  const finalizeRecording = () => {
+  const finalizeRecording = async () => {
     if (finalizedRef.current) return;
     finalizedRef.current = true;
     setRecording(false);
@@ -151,13 +152,16 @@ export function VoiceAssistantScreen({
     }
 
     setErrorMessage('');
-    const evaluated = evaluateVoiceTranscript(spoken);
+    setAnalyzing(true);
+
+    const analysis = await analyzeVoiceQuestion(spoken, 'voice');
+    if (!mountedRef.current) return;
+
     const nextResult: VoiceResult = {
-      status: evaluated.status,
-      title: evaluated.title,
+      ...analysis,
       transcript: `「${spoken}」`,
-      reply: evaluated.reply,
     };
+    setAnalyzing(false);
     setResult(nextResult);
     setShowPopup(true);
     if (autoRead) {
@@ -166,15 +170,17 @@ export function VoiceAssistantScreen({
   };
 
   const handleToggleRecording = () => {
+    if (analyzing) return;
+
     if (recording) {
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
         } catch {
-          finalizeRecording();
+          void finalizeRecording();
         }
       } else {
-        finalizeRecording();
+        void finalizeRecording();
       }
       return;
     }
@@ -248,7 +254,7 @@ export function VoiceAssistantScreen({
       };
 
       rec.onend = () => {
-        finalizeRecording();
+        void finalizeRecording();
       };
 
       recognitionRef.current = rec;
@@ -297,7 +303,7 @@ export function VoiceAssistantScreen({
             fallbackLabel=""
           />
           <p className="font-body text-body-lg text-light-on-surface text-pretty">
-            不用打字沒關係！按下下面的大麥克風直接說，阿安會照您本人說的話幫您查證並跳出燈號。
+            不用打字沒關係！按下下面的大麥克風直接問，阿安會針對您說的內容精準回答並跳出燈號。
           </p>
         </section>
 
@@ -305,9 +311,16 @@ export function VoiceAssistantScreen({
           <button
             type="button"
             onClick={handleToggleRecording}
-            aria-label={recording ? '說完了，停止錄音並查證' : '按下開始說話'}
+            disabled={analyzing}
+            aria-label={
+              analyzing
+                ? '阿安正在分析您的問題'
+                : recording
+                  ? '說完了，停止錄音並查證'
+                  : '按下開始說話'
+            }
             aria-pressed={recording}
-            className={`w-44 h-44 rounded-full border-4 flex flex-col items-center justify-center gap-gutter-xs active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-light-primary ${
+            className={`w-44 h-44 rounded-full border-4 flex flex-col items-center justify-center gap-gutter-xs active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-light-primary disabled:opacity-75 disabled:cursor-wait ${
               recording
                 ? 'bg-light-error text-light-on-error border-light-error-container'
                 : 'bg-light-primary text-light-on-primary border-light-surface-container-low hover:bg-light-primary-container'
@@ -317,30 +330,36 @@ export function VoiceAssistantScreen({
               className="material-symbols-outlined material-symbols-filled text-display-lg"
               aria-hidden="true"
             >
-              {recording ? 'stop_circle' : 'mic'}
+              {analyzing ? 'hourglass_top' : recording ? 'stop_circle' : 'mic'}
             </span>
             <span className="font-label text-label-lg whitespace-nowrap">
-              {recording ? '說完了點我' : '按下開始說話'}
+              {analyzing
+                ? '正在思考中'
+                : recording
+                  ? '說完了點我'
+                  : '按下開始說話'}
             </span>
           </button>
           <p className="font-body text-body-md text-light-on-surface-variant text-center text-pretty">
-            {recording
-              ? '正在錄音中，請慢慢說，說完再點一下紅色按鈕！'
-              : '可以這樣問：「每天喝檸檬水可以治療高血壓嗎？」'}
+            {analyzing
+              ? '阿安正在針對您的問題仔細查證，請稍等幾秒⋯⋯'
+              : recording
+                ? '正在錄音中，請慢慢說，說完再點一下紅色按鈕！'
+                : '任何問題都可以問，例如投資、電話、健康或生活疑問！'}
           </p>
         </section>
 
-        {recording && (
+        {(recording || analyzing) && (
           <section className="rounded-xl bg-light-surface-container-lowest border-2 border-light-primary p-gutter-lg flex flex-col gap-gutter-sm">
             <div className="flex items-center gap-gutter-sm">
               <span
                 className="material-symbols-outlined text-headline-md text-light-primary shrink-0"
                 aria-hidden="true"
               >
-                record_voice_over
+                {analyzing ? 'psychology' : 'record_voice_over'}
               </span>
               <h2 className="font-headline text-title-lg text-light-on-surface">
-                正在記錄您說的話：
+                {analyzing ? '阿安正在幫您分析：' : '正在記錄您說的話：'}
               </h2>
             </div>
             <p className="font-body text-headline-md text-light-on-surface bg-light-surface-container-low rounded-lg p-gutter-md min-h-[72px]">
@@ -351,7 +370,7 @@ export function VoiceAssistantScreen({
           </section>
         )}
 
-        {errorMessage && !recording && (
+        {errorMessage && !recording && !analyzing && (
           <section
             role="alert"
             className="rounded-xl bg-warning-container text-on-warning-container border-2 border-warning p-gutter-lg flex flex-col gap-gutter-sm"
@@ -369,7 +388,7 @@ export function VoiceAssistantScreen({
           </section>
         )}
 
-        {result && lightStyle && !showPopup && !recording && (
+        {result && lightStyle && !showPopup && !recording && !analyzing && (
           <>
             <section className="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
               <div className="flex items-center gap-gutter-sm">
@@ -403,9 +422,11 @@ export function VoiceAssistantScreen({
                   </span>
                 </span>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-label text-label-md">阿安判斷結果</span>
-                  <h2 className="font-headline text-headline-md">
+                  <span className="font-label text-label-md">
                     {lightStyle.shortBadge}
+                  </span>
+                  <h2 className="font-headline text-headline-md">
+                    {result.headline}
                   </h2>
                 </div>
               </div>
@@ -428,7 +449,9 @@ export function VoiceAssistantScreen({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onViewFullResult(result.status, result.title)}
+                  onClick={() =>
+                    onViewFullResult(result.status, result.title, result)
+                  }
                   className="w-full min-h-[56px] rounded-md bg-light-surface-container-lowest text-light-on-surface border-2 border-light-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-sm px-gutter-md hover:bg-light-surface-container-low transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
                 >
                   <span
@@ -444,7 +467,7 @@ export function VoiceAssistantScreen({
           </>
         )}
 
-        {!result && !recording && !errorMessage && (
+        {!result && !recording && !analyzing && !errorMessage && (
           <section className="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm text-center">
             <span
               className="material-symbols-outlined text-headline-lg text-light-primary mx-auto"
@@ -453,10 +476,10 @@ export function VoiceAssistantScreen({
               lightbulb
             </span>
             <h2 className="font-headline text-title-lg text-light-on-surface">
-              說完就會跳出結果
+              說完就會跳出專屬回答
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-              阿安會原封不動記下您說的話，聽完後直接跳出紅燈、黃燈或綠燈告訴您！
+              阿安會原封不動記下您說的話，並針對您問的問題直接跳出紅燈、黃燈或綠燈與專屬說明！
             </p>
           </section>
         )}
@@ -482,13 +505,16 @@ export function VoiceAssistantScreen({
             </span>
 
             <div className="text-center flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md">阿安幫您聽過了</span>
+              <span className="font-label text-label-md">
+                {result.isAiPowered ? 'AI 即時分析結果' : '智慧分類提醒'}
+              </span>
               <h2
                 id="voice-result-dialog-title"
                 className="font-headline text-display-lg-mobile"
               >
                 {lightStyle.shortBadge}
               </h2>
+              <p className="font-headline text-title-lg">{result.headline}</p>
             </div>
 
             <div className="w-full rounded-xl bg-light-surface-container-lowest/80 border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
@@ -503,6 +529,12 @@ export function VoiceAssistantScreen({
             <p className="font-body text-body-lg text-center text-pretty">
               {result.reply}
             </p>
+
+            {result.fallbackNote && (
+              <p className="w-full rounded-lg bg-light-surface-container-lowest/70 border border-light-outline-variant px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface-variant text-center">
+                {result.fallbackNote}
+              </p>
+            )}
 
             <div className="w-full flex flex-col gap-gutter-sm pt-gutter-xs">
               <button
@@ -525,7 +557,7 @@ export function VoiceAssistantScreen({
                   stopSpeaking();
                   setReading(false);
                   setShowPopup(false);
-                  onViewFullResult(result.status, result.title);
+                  onViewFullResult(result.status, result.title, result);
                 }}
                 className="w-full min-h-[56px] rounded-md bg-light-surface-container-lowest text-light-on-surface border-2 border-light-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-sm px-gutter-md hover:bg-light-surface-container-low transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
               >
