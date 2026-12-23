@@ -1,3 +1,8 @@
+import appIconCover from '../assets/images/app_icon_cover_1798018133128.jpg';
+import mascotHappy from '../assets/images/mascot_turtle_happy_1798018132451.jpg';
+import mascotRemind from '../assets/images/mascot_turtle_remind_1798018133513.jpg';
+import academyFakeVideoClue from '../assets/images/academy_fake_video_clue_1798018133173.jpg';
+
 export type ScreenId =
   | 'cover'
   | 'home'
@@ -52,10 +57,10 @@ export interface QuizQuestion {
 }
 
 export const IMAGES = {
-  appIconCover: '/src/assets/images/app_icon_cover_1798018133128.jpg',
-  mascotHappy: '/src/assets/images/mascot_turtle_happy_1798018132451.jpg',
-  mascotRemind: '/src/assets/images/mascot_turtle_remind_1798018133513.jpg',
-  academyFakeVideoClue: '/src/assets/images/academy_fake_video_clue_1798018133173.jpg',
+  appIconCover,
+  mascotHappy,
+  mascotRemind,
+  academyFakeVideoClue,
 } as const;
 
 export const CASE_DATA: Record<VerifyStatus, VerifyCaseDetail> = {
