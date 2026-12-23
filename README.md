@@ -158,7 +158,7 @@ git push origin main
   2. 前往 [Vercel](https://vercel.com/) 用 GitHub 登入並匯入 `a0906885658-bit/safe-check`。
   3. 在 Vercel 的 **Settings → Environment Variables** 新增：
      - `GEMINI_API_KEY`：你的 Gemini API Key
-     - （選填）`GEMINI_MODEL`：預設為 `gemini-2.5-flash`
+     - （選填）`GEMINI_MODEL`：預設為 `gemini-3.5-flash-lite`（找不到模型時會自動改試 `gemini-3.8-flash`）
      - （選填）`ALLOWED_ORIGINS`：額外允許的網域（預設已允許 `https://a0906885658-bit.github.io`）
   4. 按 **Deploy** 部署完成後，你會拿到一個網址（例如 `https://safe-check-xxxx.vercel.app`）。
   5. **方式一（直接使用 Vercel 網址）**：開啟 `https://safe-check-xxxx.vercel.app`，前後端同網域會自動呼叫 `/api/verify`，立刻可用真實 AI！

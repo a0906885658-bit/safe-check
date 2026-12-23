@@ -178,43 +178,83 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const mode = body.mode === 'video' ? '影片／連結查證' : '長輩語音提問';
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const configuredModel = process.env.GEMINI_MODEL?.trim();
+  const candidateModels = configuredModel
+    ? [configuredModel]
+    : ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 
   try {
-    const geminiRes = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: SYSTEM_INSTRUCTION }],
-        },
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: `模式：${mode}\n使用者說的內容：「${rawText}」\n請針對這個具體問題給出準確、貼心、不套版的判斷與回答。`,
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
-        },
-      }),
-    });
+    let geminiRes: Response | null = null;
+    let lastErrorStatus = 502;
+    let lastErrorDetail = '';
+    let usedModel = candidateModels[0];
 
-    if (!geminiRes.ok) {
-      const errorText = await geminiRes.text();
-      console.error('Gemini API error:', geminiRes.status, errorText);
+    for (const model of candidateModels) {
+      usedModel = model;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }],
+          },
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: `模式：${mode}\n使用者說的內容：「${rawText}」\n請針對這個具體問題給出準確、貼心、不套版的判斷與回答。`,
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.3,
+            responseMimeType: 'application/json',
+            responseSchema: RESPONSE_SCHEMA,
+          },
+        }),
+      });
+
+      if (res.ok) {
+        geminiRes = res;
+        break;
+      }
+
+      lastErrorStatus = res.status;
+      const errorText = await res.text();
+      console.error('Gemini API error:', model, res.status, errorText);
+      try {
+        const errObj = JSON.parse(errorText) as {
+          error?: { status?: string; message?: string };
+        };
+        lastErrorDetail = [errObj.error?.status, errObj.error?.message]
+          .filter(Boolean)
+          .join(': ')
+          .slice(0, 200);
+      } catch {
+        lastErrorDetail = errorText.slice(0, 200);
+      }
+
+      // Only fall back to the next model on model-not-found / unsupported errors
+      if (res.status !== 404 && res.status !== 400) {
+        break;
+      }
+    }
+
+    if (!geminiRes) {
       return jsonResponse(
-        { error: 'AI 服務暫時無法回應，請稍後再試。' },
+        {
+          error: 'AI 服務暫時無法回應，請稍後再試。',
+          model: usedModel,
+          upstreamStatus: lastErrorStatus,
+          detail: lastErrorDetail || undefined,
+        },
         502,
         corsHeaders
       );
