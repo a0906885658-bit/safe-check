@@ -6,7 +6,11 @@ import {
   analyzeVoiceQuestion,
   type VerifyAnalysis,
 } from '../utils/aiVerify';
-import { speakText, stopSpeaking } from '../utils/speech';
+import {
+  speakWithAiVoice,
+  stopSpeaking,
+  unlockAudioPlayback,
+} from '../utils/speech';
 
 interface VoiceAssistantScreenProps {
   autoRead: boolean;
@@ -101,7 +105,9 @@ export function VoiceAssistantScreen({
 }: VoiceAssistantScreenProps) {
   const [recording, setRecording] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
-  const [reading, setReading] = useState(false);
+  const [speechState, setSpeechState] = useState<
+    'idle' | 'loading' | 'playing-ai' | 'playing-browser'
+  >('idle');
   const [liveTranscript, setLiveTranscript] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState<VoiceResult | null>(null);
@@ -129,12 +135,19 @@ export function VoiceAssistantScreen({
   }, []);
 
   const readReplyAloud = (replyText: string) => {
-    setReading(true);
-    const cleanReply = replyText.replace(/[「」]/g, '');
-    const started = speakText(cleanReply, () => setReading(false));
-    if (!started) {
-      setTimeout(() => setReading(false), 1800);
-    }
+    void speakWithAiVoice(replyText, {
+      onLoading: () => {
+        if (mountedRef.current) setSpeechState('loading');
+      },
+      onStart: (source) => {
+        if (mountedRef.current) {
+          setSpeechState(source === 'ai' ? 'playing-ai' : 'playing-browser');
+        }
+      },
+      onEnd: () => {
+        if (mountedRef.current) setSpeechState('idle');
+      },
+    });
   };
 
   const finalizeRecording = async () => {
@@ -172,6 +185,9 @@ export function VoiceAssistantScreen({
   const handleToggleRecording = () => {
     if (analyzing) return;
 
+    // Unlock HTMLAudioElement inside user gesture so Safari allows auto-playing AI voice after async fetch
+    unlockAudioPlayback();
+
     if (recording) {
       if (recognitionRef.current) {
         try {
@@ -186,7 +202,7 @@ export function VoiceAssistantScreen({
     }
 
     stopSpeaking();
-    setReading(false);
+    setSpeechState('idle');
     setShowPopup(false);
     setErrorMessage('');
     setLiveTranscript('');
@@ -269,9 +285,10 @@ export function VoiceAssistantScreen({
 
   const handleToggleVoiceRead = () => {
     if (!result) return;
-    if (reading) {
+    unlockAudioPlayback();
+    if (speechState !== 'idle') {
       stopSpeaking();
-      setReading(false);
+      setSpeechState('idle');
       return;
     }
     readReplyAloud(result.reply);
@@ -279,13 +296,23 @@ export function VoiceAssistantScreen({
 
   const handleAskAgain = () => {
     stopSpeaking();
-    setReading(false);
+    setSpeechState('idle');
     setShowPopup(false);
     setErrorMessage('');
     setLiveTranscript('');
     latestTranscriptRef.current = '';
     setResult(null);
   };
+
+  const isSpeaking = speechState !== 'idle';
+  const voiceButtonLabel =
+    speechState === 'loading'
+      ? '正在準備 AI 語音⋯⋯'
+      : speechState === 'playing-ai'
+        ? 'AI 語音回答中⋯⋯（點一下停止）'
+        : speechState === 'playing-browser'
+          ? '正在念給您聽⋯⋯（點一下停止）'
+          : '用 AI 語音念給我聽';
 
   const lightStyle = result ? LIGHT_CONFIG[result.status] : null;
 
@@ -441,11 +468,9 @@ export function VoiceAssistantScreen({
                     className="material-symbols-outlined text-headline-md shrink-0"
                     aria-hidden="true"
                   >
-                    {reading ? 'stop_circle' : 'play_circle'}
+                    {isSpeaking ? 'stop_circle' : 'record_voice_over'}
                   </span>
-                  <span>
-                    {reading ? '正在朗讀中⋯⋯（點一下停止）' : '再聽一次語音說明'}
-                  </span>
+                  <span>{voiceButtonLabel}</span>
                 </button>
                 <button
                   type="button"
@@ -499,7 +524,10 @@ export function VoiceAssistantScreen({
               className={`flex items-center justify-center w-24 h-24 rounded-full shrink-0 shadow-md ${lightStyle.circle}`}
               aria-hidden="true"
             >
-              <span className="material-symbols-outlined material-symbols-filled text-[56px]">
+              <span
+                className="material-symbols-outlined material-symbols-filled"
+                style={{ fontSize: '56px', width: '56px', height: '56px' }}
+              >
                 {lightStyle.icon}
               </span>
             </span>
@@ -546,16 +574,16 @@ export function VoiceAssistantScreen({
                   className="material-symbols-outlined text-headline-md shrink-0"
                   aria-hidden="true"
                 >
-                  {reading ? 'stop_circle' : 'volume_up'}
+                  {isSpeaking ? 'stop_circle' : 'volume_up'}
                 </span>
-                <span>{reading ? '正在念給您聽⋯⋯' : '再聽一次語音說明'}</span>
+                <span>{voiceButtonLabel}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => {
                   stopSpeaking();
-                  setReading(false);
+                  setSpeechState('idle');
                   setShowPopup(false);
                   onViewFullResult(result.status, result.title, result);
                 }}

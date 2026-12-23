@@ -6,7 +6,11 @@ import {
 } from '../data/anxinData';
 import { PageHeader } from '../components/PageHeader';
 import type { VerifyAnalysis } from '../utils/aiVerify';
-import { speakText, stopSpeaking } from '../utils/speech';
+import {
+  speakWithAiVoice,
+  stopSpeaking,
+  unlockAudioPlayback,
+} from '../utils/speech';
 
 interface VerifyResultScreenProps {
   status: VerifyStatus;
@@ -57,7 +61,9 @@ export function VerifyResultScreen({
   onShareClick,
 }: VerifyResultScreenProps) {
   const [showSources, setShowSources] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+  const [speechState, setSpeechState] = useState<
+    'idle' | 'loading' | 'playing-ai' | 'playing-browser'
+  >('idle');
   const [shareToast, setShareToast] = useState('');
 
   const baseData = CASE_DATA[status];
@@ -75,32 +81,55 @@ export function VerifyResultScreen({
   const style = STATUS_STYLE[status];
 
   useEffect(() => {
+    let active = true;
     stopSpeaking();
-    setSpeaking(false);
+    setSpeechState('idle');
     setShareToast('');
     if (autoRead) {
-      const started = speakText(data.speech, () =>
-        setSpeaking(false)
-      );
-      if (started) setSpeaking(true);
+      void speakWithAiVoice(data.speech, {
+        onLoading: () => {
+          if (active) setSpeechState('loading');
+        },
+        onStart: (source) => {
+          if (active) {
+            setSpeechState(source === 'ai' ? 'playing-ai' : 'playing-browser');
+          }
+        },
+        onEnd: () => {
+          if (active) setSpeechState('idle');
+        },
+      });
     }
     return () => {
+      active = false;
       stopSpeaking();
     };
   }, [status, autoRead, data.speech]);
 
   const handleToggleSpeak = () => {
-    if (speaking) {
+    unlockAudioPlayback();
+    if (speechState !== 'idle') {
       stopSpeaking();
-      setSpeaking(false);
+      setSpeechState('idle');
       return;
     }
-    setSpeaking(true);
-    const started = speakText(data.speech, () => setSpeaking(false));
-    if (!started) {
-      setTimeout(() => setSpeaking(false), 1800);
-    }
+    void speakWithAiVoice(data.speech, {
+      onLoading: () => setSpeechState('loading'),
+      onStart: (source) =>
+        setSpeechState(source === 'ai' ? 'playing-ai' : 'playing-browser'),
+      onEnd: () => setSpeechState('idle'),
+    });
   };
+
+  const isSpeaking = speechState !== 'idle';
+  const speakButtonLabel =
+    speechState === 'loading'
+      ? '正在準備 AI 語音⋯⋯'
+      : speechState === 'playing-ai'
+        ? 'AI 語音念給您聽⋯⋯（點一下停止）'
+        : speechState === 'playing-browser'
+          ? '正在念給您聽⋯⋯（點一下停止）'
+          : '聽 AI 語音念出來';
 
   const handleShareAction = async () => {
     if (shareWarningEnabled && status !== 'green') {
@@ -189,11 +218,9 @@ export function VerifyResultScreen({
               className="material-symbols-outlined material-symbols-filled text-headline-lg shrink-0"
               aria-hidden="true"
             >
-              {speaking ? 'stop_circle' : 'volume_up'}
+              {isSpeaking ? 'stop_circle' : 'volume_up'}
             </span>
-            <span className="font-label text-label-lg">
-              {speaking ? '正在念給您聽⋯⋯（點一下停止）' : '聽我念出來'}
-            </span>
+            <span className="font-label text-label-lg">{speakButtonLabel}</span>
           </button>
 
           <button
