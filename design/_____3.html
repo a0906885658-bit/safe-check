@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安心查 — 語音操作</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5a4f36e3230a0f92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#2E6F40',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3DC',
+        'on-success-container': '#1B4332',
+        'warning': '#8F5A00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE8B3',
+        'on-warning-container': '#4A2E00',
+        'light-primary': '#365641',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4E6E58',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#825500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFC16A',
+        'light-on-secondary-container': '#452B00',
+        'light-tertiary': '#3C5068',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#546882',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#FFF9EA',
+        'light-on-background': '#201C03',
+        'light-surface': '#FFF9EA',
+        'light-surface-dim': '#E3DBB2',
+        'light-surface-bright': '#FFF9EA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FDF4CA',
+        'light-surface-container': '#F7EEC4',
+        'light-surface-container-high': '#F2E9BF',
+        'light-surface-container-highest': '#ECE3BA',
+        'light-on-surface': '#201C03',
+        'light-surface-variant': '#DEE4DC',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'light-inverse-surface': '#353114',
+        'light-inverse-on-surface': '#FAF1C7',
+        'light-inverse-primary': '#ACCFB5',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#ACCFB5',
+        'dark-on-primary': '#183624',
+        'dark-primary-container': '#4E6E58',
+        'dark-on-primary-container': '#CBEFD3',
+        'dark-secondary': '#F9BB65',
+        'dark-on-secondary': '#452B00',
+        'dark-secondary-container': '#825500',
+        'dark-on-secondary-container': '#FFD195',
+        'dark-tertiary': '#B3C8E5',
+        'dark-on-tertiary': '#1D3249',
+        'dark-tertiary-container': '#546882',
+        'dark-on-tertiary-container': '#D6E7FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#171400',
+        'dark-on-background': '#ECE3BA',
+        'dark-surface': '#171400',
+        'dark-surface-dim': '#171400',
+        'dark-surface-bright': '#3E3A1C',
+        'dark-surface-container-lowest': '#110E00',
+        'dark-surface-container-low': '#201C03',
+        'dark-surface-container': '#242006',
+        'dark-surface-container-high': '#2E2A0E',
+        'dark-surface-container-highest': '#3A3518',
+        'dark-on-surface': '#ECE3BA',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C2C8C1',
+        'dark-outline': '#8C928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#ECE3BA',
+        'dark-inverse-on-surface': '#353114',
+        'dark-inverse-primary': '#466550',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans TC"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col pb-gutter-xl">
+    <!-- 頂部返回列 -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
+      <a href="../home/Home.html" aria-label="返回首頁" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low shrink-0">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">語音小幫手</h1>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg flex-1">
+      <!-- 小助手引導說明 -->
+      <section class="rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWbuzsFxixQ-X6DN-T4RqJYSN0W0PXZcx53JE1vWP396oAC-jalVkRpnEE3nNvyhJaiFDC0t81PeQbL8DyvlnbrlDTq9GJELq5woDMdYQ8wa_l-ddEf-4gASyaVZ_-L4TqbdTdqc-v0PB3iJkTbqigiSU03o4RQr3zmvPWOnwWPzmPGznaHBQh5u8ZxUtTDdXU_LaNsJkvUSOU-lO391d7xOWMsod5yhqxGKZcIBusf9FvJ6aez2ukfTGlSf4" alt="小幫手阿安" class="w-16 h-16 rounded-full border-2 border-light-outline-variant object-cover shrink-0" data-stitch-original-src="18000324ca440d57===../../images/mascot_turtle_happy.jpg">
+        <p class="font-body text-body-lg text-light-on-surface text-pretty" data-design-text-token="body-lg">
+          不用打字沒關係！按下下面的大麥克風，直接用說的問阿安就好。
+        </p>
+      </section>
+
+      <!-- 大型麥克風按鈕區 -->
+      <section class="flex flex-col items-center gap-gutter-md py-gutter-md">
+        <button type="button" id="mic-btn" onclick="toggleRecording()" aria-label="按下開始說話" class="w-40 h-40 rounded-full bg-light-primary text-light-on-primary border-4 border-light-surface-container-low flex flex-col items-center justify-center gap-gutter-xs hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-display-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mic</span>
+          <span id="mic-btn-text" class="font-label text-label-lg" data-design-text-token="label-lg">按下開始說話</span>
+        </button>
+        <p id="mic-hint" class="font-body text-body-md text-light-on-surface-variant text-center" data-design-text-token="body-md">
+          可以這樣問：「剛才那部講喝醋治百病的影片是真的嗎？」
+        </p>
+      </section>
+
+      <!-- 語音辨識文字顯示框 -->
+      <section class="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">record_voice_over</span>
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">您剛才說的話：</h2>
+        </div>
+        <p id="transcript-text" class="font-body text-headline-md text-light-on-surface bg-light-surface-container-low rounded-lg p-gutter-md" data-design-text-token="headline-md">
+          「朋友傳來一部影片說每天喝檸檬水可以治療高血壓，這是真的嗎？」
+        </p>
+      </section>
+
+      <!-- 語音朗讀查證結果介面 -->
+      <section class="rounded-xl bg-light-error-container text-light-on-error-container border-2 border-light-error p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-lg text-light-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">volume_up</span>
+          <h2 class="font-headline text-title-lg" data-design-text-token="title-lg">阿安念結果給您聽：</h2>
+        </div>
+        <p class="font-body text-body-lg text-pretty" data-design-text-token="body-lg">
+          「這是紅燈喔！檸檬水不能取代高血壓的藥，千萬不要自己停藥，有問題要問醫生喔！」
+        </p>
+        <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+          <button type="button" id="voice-read-btn" onclick="toggleVoiceRead()" class="w-full min-h-[56px] rounded-md bg-light-error text-light-on-error font-label text-label-lg flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">play_circle</span>
+            <span id="voice-read-label" data-design-text-token="label-lg">再聽一次語音說明</span>
+          </button>
+          <a href="../verify-result/VerifyResult.html?status=yellow" class="w-full min-h-[56px] rounded-md bg-light-surface-container-lowest text-light-on-surface border-2 border-light-outline-variant font-label text-label-lg flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">查看完整查證結果</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    var recording = false;
+    function toggleRecording() {
+      recording = !recording;
+      var btn = document.getElementById('mic-btn');
+      var txt = document.getElementById('mic-btn-text');
+      var hint = document.getElementById('mic-hint');
+      if (recording) {
+        btn.className = 'w-40 h-40 rounded-full bg-light-error text-light-on-error border-4 border-light-error-container flex flex-col items-center justify-center gap-gutter-xs active:scale-95 transition-transform duration-state-change';
+        txt.textContent = '正在聽您說話';
+        hint.textContent = '說完後再點一下按鈕即可';
+      } else {
+        btn.className = 'w-40 h-40 rounded-full bg-light-primary text-light-on-primary border-4 border-light-surface-container-low flex flex-col items-center justify-center gap-gutter-xs hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change';
+        txt.textContent = '按下開始說話';
+        hint.textContent = '可以這樣問：「剛才那部講喝醋治百病的影片是真的嗎？」';
+      }
+    }
+    var reading = false;
+    function toggleVoiceRead() {
+      reading = !reading;
+      var label = document.getElementById('voice-read-label');
+      if (reading) {
+        label.textContent = '正在朗讀中⋯⋯（點一下停止）';
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            var utter = new SpeechSynthesisUtterance('這是紅燈喔！檸檬水不能取代高血壓的藥，千萬不要自己停藥，有問題要問醫生喔！');
+            utter.lang = 'zh-TW';
+            utter.rate = 0.85;
+            utter.onend = function () {
+              reading = false;
+              label.textContent = '再聽一次語音說明';
+            };
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+      } else {
+        label.textContent = '再聽一次語音說明';
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+  </script>
+
+
+</body></html>

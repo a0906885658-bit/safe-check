@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安心查 — 分享前提醒</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5a4f36e3230a0f92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#2E6F40',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3DC',
+        'on-success-container': '#1B4332',
+        'warning': '#8F5A00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE8B3',
+        'on-warning-container': '#4A2E00',
+        'light-primary': '#365641',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4E6E58',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#825500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFC16A',
+        'light-on-secondary-container': '#452B00',
+        'light-tertiary': '#3C5068',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#546882',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#FFF9EA',
+        'light-on-background': '#201C03',
+        'light-surface': '#FFF9EA',
+        'light-surface-dim': '#E3DBB2',
+        'light-surface-bright': '#FFF9EA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FDF4CA',
+        'light-surface-container': '#F7EEC4',
+        'light-surface-container-high': '#F2E9BF',
+        'light-surface-container-highest': '#ECE3BA',
+        'light-on-surface': '#201C03',
+        'light-surface-variant': '#DEE4DC',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'light-inverse-surface': '#353114',
+        'light-inverse-on-surface': '#FAF1C7',
+        'light-inverse-primary': '#ACCFB5',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#ACCFB5',
+        'dark-on-primary': '#183624',
+        'dark-primary-container': '#4E6E58',
+        'dark-on-primary-container': '#CBEFD3',
+        'dark-secondary': '#F9BB65',
+        'dark-on-secondary': '#452B00',
+        'dark-secondary-container': '#825500',
+        'dark-on-secondary-container': '#FFD195',
+        'dark-tertiary': '#B3C8E5',
+        'dark-on-tertiary': '#1D3249',
+        'dark-tertiary-container': '#546882',
+        'dark-on-tertiary-container': '#D6E7FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#171400',
+        'dark-on-background': '#ECE3BA',
+        'dark-surface': '#171400',
+        'dark-surface-dim': '#171400',
+        'dark-surface-bright': '#3E3A1C',
+        'dark-surface-container-lowest': '#110E00',
+        'dark-surface-container-low': '#201C03',
+        'dark-surface-container': '#242006',
+        'dark-surface-container-high': '#2E2A0E',
+        'dark-surface-container-highest': '#3A3518',
+        'dark-on-surface': '#ECE3BA',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C2C8C1',
+        'dark-outline': '#8C928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#ECE3BA',
+        'dark-inverse-on-surface': '#353114',
+        'dark-inverse-primary': '#466550',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans TC"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between px-page-margin py-gutter-xl gap-gutter-lg">
+    <!-- 溫馨提醒頂部插畫與標題 -->
+    <main class="flex flex-col items-center text-center gap-gutter-lg pt-gutter-md">
+      <div class="w-36 h-36 rounded-full bg-warning-container border-4 border-warning overflow-hidden flex items-center justify-center">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAU97tVAZ-wmIN0GrBS-ZaL5hG0M2A4pZ6IkzNJwcvlKyRY3Ad6DD7CXS1_9GuvVjQCLWdNOd7rbAKovb58u-BSb4iiFNTH9O0cMZxry5yBYGPKYMfXwVdqEuhuUJo2JCam2IEdXY4cyYKF529MDQ4twZZPQIlnYgCyWwF4F6nSm1rrTI3-7vMsR40Pi1T7DtuiWUuSDj1Hl_EOrtOVtPjycFaRXRnGBUDmSFow_zJAIKvhYs5oXUW25-GuTLKoJg" alt="小幫手阿安舉起小手溫馨提醒您" class="w-full h-full object-cover" data-stitch-original-src="65b2e0abd8cd1c3e===../../images/mascot_turtle_remind.jpg">
+      </div>
+
+      <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container border-2 border-warning">
+        <span class="material-symbols-outlined text-headline-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pan_tool</span>
+        <span class="font-headline text-title-lg" data-design-text-token="title-lg">溫馨小提醒</span>
+      </div>
+
+      <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">
+        等一下喔！<br>這部影片可能有假訊息
+      </h1>
+
+      <div class="w-full rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-lg text-left flex flex-col gap-gutter-sm">
+        <p class="font-body text-body-lg text-light-on-surface text-pretty" data-design-text-token="body-lg">
+          我們知道您是出於好心想提醒親朋好友，不過這部影片裡的說法不太對勁，先不要傳出去，才不會讓大家誤會或上當喔！
+        </p>
+      </div>
+    </main>
+
+    <!-- 兩個明確大按鈕 -->
+    <footer class="flex flex-col gap-gutter-md pb-gutter-md">
+      <a href="../home/Home.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-[64px] rounded-lg bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+        <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">先不要分享</span>
+      </a>
+
+      <a href="../verify-result/VerifyResult.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full min-h-[60px] rounded-md bg-light-surface-container-lowest border-2 border-light-outline-variant text-light-on-surface px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">visibility</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">查看查證內容</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var s = params.get('status');
+        var t = params.get('title');
+        if (s) {
+          var backBtn = document.querySelector('a[href*="../verify-result/VerifyResult.html"]');
+          if (backBtn) {
+            backBtn.href = '../verify-result/VerifyResult.html?status=' + encodeURIComponent(s) + (t ? '&title=' + encodeURIComponent(t) : '');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+</body></html>

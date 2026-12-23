@@ -1,0 +1,405 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安心查 — 查證結果</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5a4f36e3230a0f92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#2E6F40',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3DC',
+        'on-success-container': '#1B4332',
+        'warning': '#8F5A00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE8B3',
+        'on-warning-container': '#4A2E00',
+        'light-primary': '#365641',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4E6E58',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#825500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFC16A',
+        'light-on-secondary-container': '#452B00',
+        'light-tertiary': '#3C5068',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#546882',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#FFF9EA',
+        'light-on-background': '#201C03',
+        'light-surface': '#FFF9EA',
+        'light-surface-dim': '#E3DBB2',
+        'light-surface-bright': '#FFF9EA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FDF4CA',
+        'light-surface-container': '#F7EEC4',
+        'light-surface-container-high': '#F2E9BF',
+        'light-surface-container-highest': '#ECE3BA',
+        'light-on-surface': '#201C03',
+        'light-surface-variant': '#DEE4DC',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'light-inverse-surface': '#353114',
+        'light-inverse-on-surface': '#FAF1C7',
+        'light-inverse-primary': '#ACCFB5',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#ACCFB5',
+        'dark-on-primary': '#183624',
+        'dark-primary-container': '#4E6E58',
+        'dark-on-primary-container': '#CBEFD3',
+        'dark-secondary': '#F9BB65',
+        'dark-on-secondary': '#452B00',
+        'dark-secondary-container': '#825500',
+        'dark-on-secondary-container': '#FFD195',
+        'dark-tertiary': '#B3C8E5',
+        'dark-on-tertiary': '#1D3249',
+        'dark-tertiary-container': '#546882',
+        'dark-on-tertiary-container': '#D6E7FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#171400',
+        'dark-on-background': '#ECE3BA',
+        'dark-surface': '#171400',
+        'dark-surface-dim': '#171400',
+        'dark-surface-bright': '#3E3A1C',
+        'dark-surface-container-lowest': '#110E00',
+        'dark-surface-container-low': '#201C03',
+        'dark-surface-container': '#242006',
+        'dark-surface-container-high': '#2E2A0E',
+        'dark-surface-container-highest': '#3A3518',
+        'dark-on-surface': '#ECE3BA',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C2C8C1',
+        'dark-outline': '#8C928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#ECE3BA',
+        'dark-inverse-on-surface': '#353114',
+        'dark-inverse-primary': '#466550',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans TC"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col pb-gutter-xl">
+    <!-- 頂部返回列 -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <a href="../verify-video/VerifyVideo.html" aria-label="返回影片查證" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">查證結果</h1>
+      </div>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg flex-1">
+      <!-- 紅黃綠燈切換示範列（方便長輩或家屬看懂三種燈號） -->
+      <section aria-label="燈號狀態預覽" class="rounded-lg bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-sm grid grid-cols-3 gap-gutter-xs">
+        <button type="button" onclick="showResult(&#39;green&#39;)" id="tab-green" class="min-h-[48px] rounded-sm font-label text-label-md text-light-on-surface-variant hover:bg-light-surface-container" data-design-text-token="label-md">綠燈示範</button>
+        <button type="button" onclick="showResult(&#39;yellow&#39;)" id="tab-yellow" class="min-h-[48px] rounded-sm font-label text-label-md text-light-on-surface-variant hover:bg-light-surface-container" data-design-text-token="label-md">黃燈示範</button>
+        <button type="button" onclick="showResult(&#39;red&#39;)" id="tab-red" class="min-h-[48px] rounded-sm font-label text-label-md bg-light-error text-light-on-error" data-design-text-token="label-md">紅燈示範</button>
+      </section>
+
+      <!-- 綠燈結果卡片 -->
+      <div id="result-green" hidden role="alert" data-component-id="alert-success" data-component-type="alert" data-component-variant="success" class="rounded-xl bg-success-container text-on-success-container border-2 border-success p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="flex items-center justify-center w-16 h-16 rounded-full bg-success text-on-success shrink-0">
+            <span class="material-symbols-outlined text-display-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md" data-design-text-token="label-md">綠燈・安全通過</span>
+            <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">目前沒有發現明顯問題</h2>
+          </div>
+        </div>
+        <p class="font-body text-body-lg" data-design-text-token="body-lg">
+          這部影片的內容與衛生福利部公開的資訊一致，也沒有電腦合成假人臉的痕跡，您可以放心觀看。
+        </p>
+      </div>
+
+      <!-- 黃燈結果卡片 -->
+      <div id="result-yellow" hidden role="alert" data-component-id="alert-warning" data-component-type="alert" data-component-variant="warning" class="rounded-xl bg-warning-container text-on-warning-container border-2 border-warning p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="flex items-center justify-center w-16 h-16 rounded-full bg-warning text-on-warning shrink-0">
+            <span class="material-symbols-outlined text-display-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md" data-design-text-token="label-md">黃燈・多留心確認</span>
+            <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">資訊需要進一步查證</h2>
+          </div>
+        </div>
+        <p class="font-body text-body-lg" data-design-text-token="body-lg">
+          影片裡提到的「神奇偏方」目前沒有足夠的醫學證明，建議先不要急著買，也先別轉傳喔。
+        </p>
+      </div>
+
+      <!-- 紅燈結果卡片（預設顯示） -->
+      <div id="result-red" role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="rounded-xl bg-light-error-container text-light-on-error-container border-2 border-light-error p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="flex items-center justify-center w-16 h-16 rounded-full bg-light-error text-light-on-error shrink-0">
+            <span class="material-symbols-outlined text-display-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">error</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md" data-design-text-token="label-md">紅燈・請特別小心</span>
+            <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">發現明確錯誤或高度可疑資訊</h2>
+          </div>
+        </div>
+        <p class="font-body text-body-lg" data-design-text-token="body-lg">
+          我們幫您查過了，這部影片很可能是電腦做出來的假影片，裡面的醫生並沒有說過這些話喔！
+        </p>
+      </div>
+
+      <!-- 簡單易懂的查證原因 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h3 class="font-headline text-title-lg text-light-on-surface flex items-center gap-gutter-sm" data-design-text-token="title-lg">
+          <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">assignment</span>
+          <span>為什麼這樣判斷？</span>
+        </h3>
+        <ul id="reason-list" class="flex flex-col gap-gutter-sm">
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-light-error shrink-0" aria-hidden="true">radio_button_checked</span>
+            <p class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">影片中人物的嘴型和聲音對不太起來，臉部邊緣有模糊現象。</p>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-light-error shrink-0" aria-hidden="true">radio_button_checked</span>
+            <p class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">台灣事實查核中心已經澄清過，這是冒用醫生名義賣藥的假消息。</p>
+          </li>
+        </ul>
+      </article>
+
+      <!-- 語音朗讀與查證來源按鈕 -->
+      <div class="flex flex-col gap-gutter-md">
+        <button type="button" id="speak-btn" onclick="toggleSpeak()" class="w-full min-h-[60px] rounded-md bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">volume_up</span>
+          <span id="speak-label" class="font-label text-label-lg" data-design-text-token="label-lg">聽我念出來</span>
+        </button>
+
+        <button type="button" onclick="document.getElementById(&#39;source-box&#39;).toggleAttribute(&#39;hidden&#39;)" class="w-full min-h-[56px] rounded-md bg-light-surface-container-low border-2 border-light-outline-variant text-light-on-surface px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">menu_book</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">查看查證來源</span>
+        </button>
+
+        <!-- 可展開的查證來源說明 -->
+        <div id="source-box" hidden class="rounded-lg bg-light-surface-container p-gutter-md border-2 border-light-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">查證資料來源：</span>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">• 台灣事實查核中心（TFC）官方澄清公告</p>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">• 衛生福利部食品藥物管理署闢謠專區</p>
+        </div>
+
+        <!-- 準備分享給親友（連往分享前提醒頁） -->
+        <a href="../share-warning/ShareWarning.html" class="w-full min-h-[56px] rounded-md bg-warning-container border-2 border-warning text-on-warning-container px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:opacity-90">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">share</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">分享這部影片給親友</span>
+        </a>
+
+        <!-- 請家人幫忙看一眼 -->
+        <a href="../family-help/FamilyHelp.html" class="w-full min-h-[56px] rounded-md bg-light-surface-container-low border-2 border-light-primary text-light-primary px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">family_restroom</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">請家人幫我看一下</span>
+        </a>
+
+        <!-- 返回首頁 -->
+        <a href="../home/Home.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full min-h-[56px] rounded-md bg-light-surface-container-lowest border-2 border-light-outline-variant text-light-on-surface px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">返回首頁</span>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    var currentStatus = 'red';
+    var currentTitle = '「名醫推薦神奇降血糖茶」影片';
+    var caseData = {
+      green: {
+        reasons: [
+          '影片內容與衛生福利部及健保署公開宣導完全一致。',
+          '畫面中人物臉部自然、聲音清晰，沒有電腦合成假影片的痕跡。'
+        ],
+        sources: [
+          '• 衛生福利部官方新聞與宣導專區',
+          '• 中央健康保險署（NHI）最新公告'
+        ],
+        speech: '這是綠燈，目前沒有發現明顯問題。這部影片的內容與衛生福利部公開的資訊一致，也沒有電腦合成假人臉的痕跡，您可以放心觀看。',
+        iconColor: 'text-success'
+      },
+      yellow: {
+        reasons: [
+          '影片中提到的「喝檸檬水治療高血壓」目前沒有足夠醫學證明。',
+          '建議先不要急著照做或停藥，有疑問可以問問您的主治醫師。'
+        ],
+        sources: [
+          '• 台灣事實查核中心（TFC）健康謠言查證',
+          '• 國民健康署慢性病保健指引'
+        ],
+        speech: '這是黃燈，資訊需要進一步查證。影片裡提到的偏方目前沒有足夠的醫學證明，建議先不要急著買，也先別轉傳喔。',
+        iconColor: 'text-warning'
+      },
+      red: {
+        reasons: [
+          '影片中人物的嘴型和聲音對不太起來，臉部邊緣有模糊現象。',
+          '台灣事實查核中心已經澄清過，這是冒用醫生名義賣藥的假消息。'
+        ],
+        sources: [
+          '• 台灣事實查核中心（TFC）官方澄清公告',
+          '• 衛生福利部食品藥物管理署闢謠專區'
+        ],
+        speech: '這是紅燈，請特別小心。我們幫您查過了，這部影片很可能是電腦做出來的假影片，裡面的醫生並沒有說過這些話，建議先不要轉傳喔！',
+        iconColor: 'text-light-error'
+      }
+    };
+
+    function showResult(color) {
+      currentStatus = color;
+      ['green', 'yellow', 'red'].forEach(function (c) {
+        document.getElementById('result-' + c).setAttribute('hidden', '');
+        var tab = document.getElementById('tab-' + c);
+        tab.className = 'min-h-[48px] rounded-sm font-label text-label-md text-light-on-surface-variant hover:bg-light-surface-container';
+      });
+      document.getElementById('result-' + color).removeAttribute('hidden');
+      var activeTab = document.getElementById('tab-' + color);
+      if (color === 'green') activeTab.className = 'min-h-[48px] rounded-sm font-label text-label-md bg-success text-on-success';
+      if (color === 'yellow') activeTab.className = 'min-h-[48px] rounded-sm font-label text-label-md bg-warning text-on-warning';
+      if (color === 'red') activeTab.className = 'min-h-[48px] rounded-sm font-label text-label-md bg-light-error text-light-on-error';
+
+      var data = caseData[color];
+      var reasonList = document.getElementById('reason-list');
+      reasonList.innerHTML = data.reasons.map(function (r) {
+        return '<li class="flex items-center gap-gutter-sm">' +
+          '<span class="material-symbols-outlined text-title-lg ' + data.iconColor + ' shrink-0" aria-hidden="true">radio_button_checked</span>' +
+          '<p class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">' + r + '</p>' +
+        '</li>';
+      }).join('');
+
+      var sourceBox = document.getElementById('source-box');
+      sourceBox.innerHTML = '<span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">查證資料來源：</span>' +
+        data.sources.map(function (s) {
+          return '<p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">' + s + '</p>';
+        }).join('');
+
+      var shareLink = document.querySelector('a[href*="../share-warning/ShareWarning.html"]');
+      if (shareLink) {
+        shareLink.href = '../share-warning/ShareWarning.html?status=' + color + '&title=' + encodeURIComponent(currentTitle);
+      }
+      if (speaking) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        speaking = false;
+        document.getElementById('speak-label').textContent = '聽我念出來';
+      }
+    }
+
+    var speaking = false;
+    function toggleSpeak() {
+      speaking = !speaking;
+      var label = document.getElementById('speak-label');
+      if (speaking) {
+        label.textContent = '正在念給您聽⋯⋯（點一下停止）';
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            var utter = new SpeechSynthesisUtterance(caseData[currentStatus].speech);
+            utter.lang = 'zh-TW';
+            utter.rate = 0.85;
+            utter.onend = function () {
+              speaking = false;
+              label.textContent = '聽我念出來';
+            };
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+      } else {
+        label.textContent = '聽我念出來';
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
+    (function initFromQuery() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var s = params.get('status');
+        var t = params.get('title');
+        if (t) currentTitle = t;
+        if (s === 'green' || s === 'yellow' || s === 'red') {
+          showResult(s);
+        } else {
+          showResult('red');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+</body></html>

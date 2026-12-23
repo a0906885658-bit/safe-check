@@ -1,0 +1,6 @@
+{
+  "name": "安心查",
+  "description": "陪伴長輩看懂假訊息的數位生活小幫手，透過紅黃綠燈、語音朗讀與家屬協助守護數位安全。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

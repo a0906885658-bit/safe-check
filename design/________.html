@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安心查 — 首頁</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5a4f36e3230a0f92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#2E6F40',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3DC',
+        'on-success-container': '#1B4332',
+        'warning': '#8F5A00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE8B3',
+        'on-warning-container': '#4A2E00',
+        'light-primary': '#365641',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4E6E58',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#825500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFC16A',
+        'light-on-secondary-container': '#452B00',
+        'light-tertiary': '#3C5068',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#546882',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#FFF9EA',
+        'light-on-background': '#201C03',
+        'light-surface': '#FFF9EA',
+        'light-surface-dim': '#E3DBB2',
+        'light-surface-bright': '#FFF9EA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FDF4CA',
+        'light-surface-container': '#F7EEC4',
+        'light-surface-container-high': '#F2E9BF',
+        'light-surface-container-highest': '#ECE3BA',
+        'light-on-surface': '#201C03',
+        'light-surface-variant': '#DEE4DC',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'light-inverse-surface': '#353114',
+        'light-inverse-on-surface': '#FAF1C7',
+        'light-inverse-primary': '#ACCFB5',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#ACCFB5',
+        'dark-on-primary': '#183624',
+        'dark-primary-container': '#4E6E58',
+        'dark-on-primary-container': '#CBEFD3',
+        'dark-secondary': '#F9BB65',
+        'dark-on-secondary': '#452B00',
+        'dark-secondary-container': '#825500',
+        'dark-on-secondary-container': '#FFD195',
+        'dark-tertiary': '#B3C8E5',
+        'dark-on-tertiary': '#1D3249',
+        'dark-tertiary-container': '#546882',
+        'dark-on-tertiary-container': '#D6E7FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#171400',
+        'dark-on-background': '#ECE3BA',
+        'dark-surface': '#171400',
+        'dark-surface-dim': '#171400',
+        'dark-surface-bright': '#3E3A1C',
+        'dark-surface-container-lowest': '#110E00',
+        'dark-surface-container-low': '#201C03',
+        'dark-surface-container': '#242006',
+        'dark-surface-container-high': '#2E2A0E',
+        'dark-surface-container-highest': '#3A3518',
+        'dark-on-surface': '#ECE3BA',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C2C8C1',
+        'dark-outline': '#8C928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#ECE3BA',
+        'dark-inverse-on-surface': '#353114',
+        'dark-inverse-primary': '#466550',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans TC"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col pb-28">
+    <!-- 頂部品牌與問候區 -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs flex-1">
+        <div class="inline-flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD2_a-CCyWurx2zxYd-qFiR-vMa55OHxEV0SU5DWmFQoxHO2qhhut3790P0lojPpllh_rxAiEcK_V0eBAyc-Mn-ffMWjQTENaOptHtQfXTLTSf1B_GVEUAWl2A1ePJj-LIMouU-jzb858bKn_fuEqSnbpBDvGthc3rL7jr_vzJQ33DIJvFzMMS3YVSVrARLErE68Am2gRJ4XwroU7zYf526aFiarWtf_YQh8tKndvj4cSW5-rrSpY_58w" alt="安心查圖示" class="w-10 h-10 rounded-md border-2 border-light-primary object-cover shrink-0" data-stitch-original-src="22ea3665cca4dbb3===../../images/app_icon_cover.jpg">
+          <span class="font-headline text-title-lg text-light-primary" data-design-text-token="title-lg">安心查</span>
+        </div>
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          您好！今天過得好嗎？
+        </h1>
+      </div>
+      <div class="w-24 h-24 rounded-full bg-light-surface-container-low border-2 border-light-outline-variant overflow-hidden shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWbuzsFxixQ-X6DN-T4RqJYSN0W0PXZcx53JE1vWP396oAC-jalVkRpnEE3nNvyhJaiFDC0t81PeQbL8DyvlnbrlDTq9GJELq5woDMdYQ8wa_l-ddEf-4gASyaVZ_-L4TqbdTdqc-v0PB3iJkTbqigiSU03o4RQr3zmvPWOnwWPzmPGznaHBQh5u8ZxUtTDdXU_LaNsJkvUSOU-lO391d7xOWMsod5yhqxGKZcIBusf9FvJ6aez2ukfTGlSf4" alt="親切的安心查小烏龜助手阿安" class="w-full h-full object-cover" data-stitch-original-src="18000324ca440d57===../../images/mascot_turtle_happy.jpg">
+      </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="px-page-margin flex flex-col gap-gutter-lg flex-1">
+      <!-- 小助手陪伴對話 -->
+      <section class="rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant px-gutter-md py-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-md text-light-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">spa</span>
+        <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+          我是小幫手「阿安」，收到可疑影片先別慌，我陪您一起查查看！
+        </p>
+      </section>
+
+      <!-- 最顯眼的主要行動按鈕：我要查證影片 -->
+      <a href="../verify-video/VerifyVideo.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full min-h-[76px] rounded-lg bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+        <div class="flex items-center gap-gutter-md">
+          <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-light-primary-container text-light-on-primary shrink-0">
+            <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">fact_check</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-md text-light-on-primary" data-design-text-token="headline-md">我要查證影片</span>
+            <span class="font-body text-body-md text-light-on-primary opacity-90" data-design-text-token="body-md">貼上網址或上傳影片</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-headline-lg text-light-on-primary shrink-0" aria-hidden="true">arrow_forward_ios</span>
+      </a>
+
+      <!-- 次要功能大卡片：用語音詢問 & 我不會操作，教教我 -->
+      <section class="grid grid-cols-1 gap-gutter-md" aria-label="快速協助功能">
+        <a href="../voice-assistant/VoiceAssistant.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="w-full min-h-[72px] rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-md flex items-center gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="flex items-center justify-center w-14 h-14 rounded-lg bg-light-surface-container text-light-primary shrink-0">
+            <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mic</span>
+          </span>
+          <div class="flex-1">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">用語音詢問</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-balance" data-design-text-token="body-md">不用打字，用說的就能幫您查</p>
+          </div>
+          <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <button type="button" onclick="document.getElementById(&#39;guide-modal&#39;).removeAttribute(&#39;hidden&#39;)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-full min-h-[72px] text-left rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-md flex items-center gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="flex items-center justify-center w-14 h-14 rounded-lg bg-warning-container text-on-warning-container shrink-0">
+            <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">help</span>
+          </span>
+          <div class="flex-1">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">我不會操作，教教我</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">一步一步帶您看懂怎麼用</p>
+          </div>
+          <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <a href="../verify-history/VerifyHistory.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="w-full min-h-[72px] rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-md flex items-center gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="flex items-center justify-center w-14 h-14 rounded-lg bg-light-surface-container text-light-primary shrink-0">
+            <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">history</span>
+          </span>
+          <div class="flex-1">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">查看查證紀錄</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-balance" data-design-text-token="body-md">找回以前查過的影片結果</p>
+          </div>
+          <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+      </section>
+
+      <!-- 今日防詐小提醒卡片 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">tips_and_updates</span>
+            <h2 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">今日防詐小提醒</h2>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">每天看一眼</span>
+        </header>
+        <p class="font-body text-body-lg text-light-on-surface text-pretty" data-design-text-token="body-lg">
+          最近常有「名醫推薦神奇保健品」的假影片，其實是電腦合成的聲音喔！轉傳前先查一下最安心。
+        </p>
+        <div class="pt-gutter-xs">
+          <a href="../scam-academy/ScamAcademy.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary underline underline-offset-4" data-design-text-token="label-md">
+            <span>去防詐小學堂看看怎麼分辨</span>
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <!-- 簡單教學彈窗（點擊「我不會操作，教教我」開啟） -->
+    <div id="guide-modal" hidden class="fixed inset-0 z-30 bg-light-scrim/50 flex items-end justify-center p-gutter-md">
+      <div class="w-full max-w-[390px] rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">阿安教您怎麼查影片</h2>
+          <button type="button" onclick="document.getElementById(&#39;guide-modal&#39;).setAttribute(&#39;hidden&#39;, &#39;&#39;)" aria-label="關閉教學視窗" class="w-12 h-12 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <ol class="flex flex-col gap-gutter-md">
+          <li class="flex items-start gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">1</span>
+            <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">點選首頁綠色的「我要查證影片」大按鈕。</p>
+          </li>
+          <li class="flex items-start gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">2</span>
+            <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">把收到的影片連結貼上去，或是從手機選取影片。</p>
+          </li>
+          <li class="flex items-start gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">3</span>
+            <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">等幾秒鐘，看看紅黃綠燈結果，還可以按「聽我念出來」喔！</p>
+          </li>
+        </ol>
+        <button type="button" onclick="document.getElementById(&#39;guide-modal&#39;).setAttribute(&#39;hidden&#39;, &#39;&#39;)" class="w-full min-h-[56px] rounded-md bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">
+          我知道了，試試看
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav aria-label="主導覽列" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 bg-light-surface-container-lowest border-t-2 border-light-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-4 gap-gutter-xs">
+      <a href="../home/Home.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[60px] rounded-md bg-light-primary text-light-on-primary py-gutter-xs px-gutter-xs">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">首頁</span>
+      </a>
+      <a href="../verify-video/VerifyVideo.html" class="flex flex-col items-center justify-center min-h-[60px] rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low py-gutter-xs px-gutter-xs">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">fact_check</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">查證</span>
+      </a>
+      <a href="../scam-academy/ScamAcademy.html" class="flex flex-col items-center justify-center min-h-[60px] rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low py-gutter-xs px-gutter-xs">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">小學堂</span>
+      </a>
+      <a href="../settings/Settings.html" class="flex flex-col items-center justify-center min-h-[60px] rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low py-gutter-xs px-gutter-xs">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">設定</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安心查 — 家屬協助</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5a4f36e3230a0f92===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#2E6F40',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3DC',
+        'on-success-container': '#1B4332',
+        'warning': '#8F5A00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE8B3',
+        'on-warning-container': '#4A2E00',
+        'light-primary': '#365641',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4E6E58',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#825500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFC16A',
+        'light-on-secondary-container': '#452B00',
+        'light-tertiary': '#3C5068',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#546882',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#FFF9EA',
+        'light-on-background': '#201C03',
+        'light-surface': '#FFF9EA',
+        'light-surface-dim': '#E3DBB2',
+        'light-surface-bright': '#FFF9EA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FDF4CA',
+        'light-surface-container': '#F7EEC4',
+        'light-surface-container-high': '#F2E9BF',
+        'light-surface-container-highest': '#ECE3BA',
+        'light-on-surface': '#201C03',
+        'light-surface-variant': '#DEE4DC',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'light-inverse-surface': '#353114',
+        'light-inverse-on-surface': '#FAF1C7',
+        'light-inverse-primary': '#ACCFB5',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#ACCFB5',
+        'dark-on-primary': '#183624',
+        'dark-primary-container': '#4E6E58',
+        'dark-on-primary-container': '#CBEFD3',
+        'dark-secondary': '#F9BB65',
+        'dark-on-secondary': '#452B00',
+        'dark-secondary-container': '#825500',
+        'dark-on-secondary-container': '#FFD195',
+        'dark-tertiary': '#B3C8E5',
+        'dark-on-tertiary': '#1D3249',
+        'dark-tertiary-container': '#546882',
+        'dark-on-tertiary-container': '#D6E7FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#171400',
+        'dark-on-background': '#ECE3BA',
+        'dark-surface': '#171400',
+        'dark-surface-dim': '#171400',
+        'dark-surface-bright': '#3E3A1C',
+        'dark-surface-container-lowest': '#110E00',
+        'dark-surface-container-low': '#201C03',
+        'dark-surface-container': '#242006',
+        'dark-surface-container-high': '#2E2A0E',
+        'dark-surface-container-highest': '#3A3518',
+        'dark-on-surface': '#ECE3BA',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C2C8C1',
+        'dark-outline': '#8C928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#ECE3BA',
+        'dark-inverse-on-surface': '#353114',
+        'dark-inverse-primary': '#466550',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans TC"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['22px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col pb-gutter-xl">
+    <!-- 頂部返回列 -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
+      <a href="../settings/Settings.html" aria-label="返回個人設定" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low shrink-0">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">家屬協助</h1>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg flex-1">
+      <!-- 溫暖說明卡片 -->
+      <section class="rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWbuzsFxixQ-X6DN-T4RqJYSN0W0PXZcx53JE1vWP396oAC-jalVkRpnEE3nNvyhJaiFDC0t81PeQbL8DyvlnbrlDTq9GJELq5woDMdYQ8wa_l-ddEf-4gASyaVZ_-L4TqbdTdqc-v0PB3iJkTbqigiSU03o4RQr3zmvPWOnwWPzmPGznaHBQh5u8ZxUtTDdXU_LaNsJkvUSOU-lO391d7xOWMsod5yhqxGKZcIBusf9FvJ6aez2ukfTGlSf4" alt="小幫手阿安" class="w-16 h-16 rounded-full border-2 border-light-outline-variant object-cover shrink-0" data-stitch-original-src="18000324ca440d57===../../images/mascot_turtle_happy.jpg">
+        <p class="font-body text-body-lg text-light-on-surface text-pretty" data-design-text-token="body-lg">
+          遇到拿不準的影片或電話，按一下就能請家人幫忙看一眼，大家一起守護您！
+        </p>
+      </section>
+
+      <!-- 傳送成功溫馨提示（預設隱藏） -->
+      <div id="help-sent-banner" hidden role="status" class="rounded-xl bg-success-container text-on-success-container border-2 border-success p-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-lg text-success shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        <p id="help-sent-text" class="font-body text-body-md" data-design-text-token="body-md">已傳送給女兒・小涵，她看到就會回覆您喔！</p>
+      </div>
+
+      <!-- 已綁定的協助家人列表 -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">您的協助家人</h2>
+
+        <!-- 家人卡片 1 -->
+        <article class="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container text-light-primary shrink-0">
+                <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">face_3</span>
+              </span>
+              <div class="flex flex-col">
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">女兒・小涵</h3>
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">0912-345-678</span>
+              </div>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">主要聯絡人</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-gutter-sm">
+            <button type="button" onclick="notifyFamily(&#39;女兒・小涵&#39;)" class="w-full min-h-[56px] rounded-md bg-light-primary text-light-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">send</span>
+              <span data-design-text-token="label-lg">請小涵幫忙看這部影片</span>
+            </button>
+            <button type="button" onclick="alert(&#39;正在撥打電話給女兒・小涵 (0912-345-678)&#39;)" class="w-full min-h-[56px] rounded-md bg-light-surface-container-low border-2 border-light-outline-variant text-light-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">call</span>
+              <span data-design-text-token="label-lg">直接打電話問小涵</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 家人卡片 2 -->
+        <article class="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container text-light-primary shrink-0">
+                <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">face_6</span>
+              </span>
+              <div class="flex flex-col">
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">兒子・阿明</h3>
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">0928-765-432</span>
+              </div>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-label text-label-md" data-design-text-token="label-md">已綁定</span>
+          </div>
+
+          <button type="button" onclick="notifyFamily(&#39;兒子・阿明&#39;)" class="w-full min-h-[56px] rounded-md bg-light-surface-container-low border-2 border-light-outline-variant text-light-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">send</span>
+            <span data-design-text-token="label-lg">請阿明幫忙看這部影片</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- 自動守護通知開關 -->
+      <section class="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm flex-1">
+          <span class="material-symbols-outlined text-headline-md text-light-error shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield_person</span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">高風險自動通知家人</span>
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">查到紅燈假訊息時提醒家人</span>
+          </div>
+        </div>
+        <button type="button" role="switch" aria-checked="true" onclick="toggleGuard(this)" class="w-16 h-10 rounded-full bg-light-primary p-1 flex items-center justify-end transition-colors shrink-0">
+          <span class="w-8 h-8 rounded-full bg-light-on-primary"></span>
+        </button>
+      </section>
+
+      <!-- 邀請更多家人按鈕 -->
+      <button type="button" onclick="document.getElementById(&#39;invite-box&#39;).toggleAttribute(&#39;hidden&#39;)" class="w-full min-h-[60px] rounded-md bg-light-surface-container-low border-2 border-light-primary text-light-primary font-label text-label-lg flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person_add</span>
+        <span data-design-text-token="label-lg">邀請更多家人加入協助</span>
+      </button>
+
+      <div id="invite-box" hidden class="rounded-xl bg-light-surface-container p-gutter-lg border-2 border-light-outline-variant flex flex-col gap-gutter-sm">
+        <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">如何邀請家人？</h3>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+          請家人打開手機掃描您的專屬邀請碼，或在 LINE 點選您傳送的邀請連結即可完成綁定。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function notifyFamily(name) {
+      var banner = document.getElementById('help-sent-banner');
+      var txt = document.getElementById('help-sent-text');
+      txt.textContent = '已經將影片傳給「' + name + '」囉！有回覆時會用大字體通知您。';
+      banner.removeAttribute('hidden');
+    }
+    function toggleGuard(btn) {
+      var checked = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', String(!checked));
+      if (!checked) {
+        btn.className = 'w-16 h-10 rounded-full bg-light-primary p-1 flex items-center justify-end transition-colors shrink-0';
+      } else {
+        btn.className = 'w-16 h-10 rounded-full bg-light-outline p-1 flex items-center justify-start transition-colors shrink-0';
+      }
+    }
+  </script>
+
+
+</body></html>
