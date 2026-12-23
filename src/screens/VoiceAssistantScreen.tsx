@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   IMAGES,
-  VOICE_PRESETS,
   evaluateVoiceTranscript,
   type VerifyStatus,
 } from '../data/anxinData';
@@ -20,6 +19,7 @@ interface SpeechRecognitionAlternativeLike {
 }
 
 interface SpeechRecognitionResultLike {
+  isFinal?: boolean;
   0: SpeechRecognitionAlternativeLike;
 }
 
@@ -27,12 +27,17 @@ interface SpeechRecognitionEventLike {
   results: ArrayLike<SpeechRecognitionResultLike>;
 }
 
+interface SpeechRecognitionErrorEventLike {
+  error?: string;
+}
+
 interface SpeechRecognitionLike {
   lang: string;
+  continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -99,21 +104,26 @@ export function VoiceAssistantScreen({
 }: VoiceAssistantScreenProps) {
   const [recording, setRecording] = useState(false);
   const [reading, setReading] = useState(false);
-  const [presetIdx, setPresetIdx] = useState(0);
+  const [liveTranscript, setLiveTranscript] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState<VoiceResult | null>(null);
   const [showPopup, setShowPopup] = useState(false);
+
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const gotSpeechResultRef = useRef(false);
-  const fallbackShownRef = useRef(false);
+  const latestTranscriptRef = useRef('');
+  const finalizedRef = useRef(false);
+  const errorOccurredRef = useRef(false);
 
   useEffect(() => {
     return () => {
       stopSpeaking();
+      finalizedRef.current = true;
       try {
         recognitionRef.current?.stop();
       } catch {
         // ignore stop errors
       }
+      recognitionRef.current = null;
     };
   }, []);
 
@@ -126,7 +136,28 @@ export function VoiceAssistantScreen({
     }
   };
 
-  const presentResult = (nextResult: VoiceResult) => {
+  const finalizeRecording = () => {
+    if (finalizedRef.current) return;
+    finalizedRef.current = true;
+    setRecording(false);
+    recognitionRef.current = null;
+
+    const spoken = latestTranscriptRef.current.trim();
+    if (!spoken) {
+      if (!errorOccurredRef.current) {
+        setErrorMessage('剛剛沒有聽到清楚的聲音，請靠近麥克風再說一次喔！');
+      }
+      return;
+    }
+
+    setErrorMessage('');
+    const evaluated = evaluateVoiceTranscript(spoken);
+    const nextResult: VoiceResult = {
+      status: evaluated.status,
+      title: evaluated.title,
+      transcript: `「${spoken}」`,
+      reply: evaluated.reply,
+    };
     setResult(nextResult);
     setShowPopup(true);
     if (autoRead) {
@@ -134,31 +165,16 @@ export function VoiceAssistantScreen({
     }
   };
 
-  const presentPresetFallback = () => {
-    if (fallbackShownRef.current || gotSpeechResultRef.current) return;
-    fallbackShownRef.current = true;
-    const preset = VOICE_PRESETS[presetIdx % VOICE_PRESETS.length];
-    setPresetIdx((prev) => (prev + 1) % VOICE_PRESETS.length);
-    presentResult({
-      status: preset.status,
-      title: preset.title,
-      transcript: preset.transcript,
-      reply: preset.reply,
-    });
-  };
-
   const handleToggleRecording = () => {
     if (recording) {
-      setRecording(false);
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
         } catch {
-          // ignore
+          finalizeRecording();
         }
-        recognitionRef.current = null;
       } else {
-        presentPresetFallback();
+        finalizeRecording();
       }
       return;
     }
@@ -166,8 +182,11 @@ export function VoiceAssistantScreen({
     stopSpeaking();
     setReading(false);
     setShowPopup(false);
-    gotSpeechResultRef.current = false;
-    fallbackShownRef.current = false;
+    setErrorMessage('');
+    setLiveTranscript('');
+    latestTranscriptRef.current = '';
+    finalizedRef.current = false;
+    errorOccurredRef.current = false;
 
     const w = window as unknown as {
       SpeechRecognition?: SpeechRecognitionCtor;
@@ -175,49 +194,71 @@ export function VoiceAssistantScreen({
     };
     const RecognitionCtor = w.SpeechRecognition || w.webkitSpeechRecognition;
 
-    if (RecognitionCtor) {
-      try {
-        const rec = new RecognitionCtor();
-        rec.lang = 'zh-TW';
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        rec.onresult = (event) => {
-          const spoken = event.results?.[0]?.[0]?.transcript?.trim();
-          if (spoken) {
-            gotSpeechResultRef.current = true;
-            const evaluated = evaluateVoiceTranscript(spoken);
-            presentResult({
-              status: evaluated.status,
-              title: evaluated.title,
-              transcript: `「${spoken}」`,
-              reply: evaluated.reply,
-            });
-          }
-        };
-        rec.onerror = () => {
-          setRecording(false);
-          recognitionRef.current = null;
-          if (!gotSpeechResultRef.current) {
-            presentPresetFallback();
-          }
-        };
-        rec.onend = () => {
-          setRecording(false);
-          recognitionRef.current = null;
-          if (!gotSpeechResultRef.current) {
-            presentPresetFallback();
-          }
-        };
-        recognitionRef.current = rec;
-        setRecording(true);
-        rec.start();
-        return;
-      } catch {
-        recognitionRef.current = null;
-      }
+    if (!RecognitionCtor) {
+      setErrorMessage(
+        '這個瀏覽器目前不支援語音錄音辨識，建議改用 Chrome 或 Safari 開啟後再試一次，阿安會忠實記錄您本人說的話喔！'
+      );
+      return;
     }
 
-    setRecording(true);
+    try {
+      const rec = new RecognitionCtor();
+      rec.lang = 'zh-TW';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onresult = (event) => {
+        let finalText = '';
+        let interimText = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          const item = event.results[i];
+          const text = item?.[0]?.transcript ?? '';
+          if (item?.isFinal) {
+            finalText += text;
+          } else {
+            interimText += text;
+          }
+        }
+        const combined = `${finalText}${interimText}`.trim();
+        latestTranscriptRef.current = combined;
+        setLiveTranscript(combined);
+      };
+
+      rec.onerror = (event) => {
+        const code = event?.error;
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          errorOccurredRef.current = true;
+          setErrorMessage(
+            '還沒有開啟麥克風權限，請在瀏覽器允許使用麥克風後，再按一次按鈕說話喔！'
+          );
+        } else if (code === 'audio-capture') {
+          errorOccurredRef.current = true;
+          setErrorMessage('找不到可用的麥克風，請確認裝置麥克風是否正常喔！');
+        } else if (code === 'network') {
+          errorOccurredRef.current = true;
+          setErrorMessage('目前網路連線不穩，語音辨識暫時失敗，請再試一次喔！');
+        } else if (code === 'no-speech') {
+          errorOccurredRef.current = true;
+          setErrorMessage('剛剛沒有聽到清楚的聲音，請靠近麥克風再說一次喔！');
+        } else if (code !== 'aborted') {
+          errorOccurredRef.current = true;
+          setErrorMessage('語音辨識暫時中斷，請再按一次按鈕重新說話喔！');
+        }
+      };
+
+      rec.onend = () => {
+        finalizeRecording();
+      };
+
+      recognitionRef.current = rec;
+      setRecording(true);
+      rec.start();
+    } catch {
+      recognitionRef.current = null;
+      setRecording(false);
+      setErrorMessage('目前無法啟動麥克風，請確認瀏覽器權限後再試一次喔！');
+    }
   };
 
   const handleToggleVoiceRead = () => {
@@ -234,6 +275,9 @@ export function VoiceAssistantScreen({
     stopSpeaking();
     setReading(false);
     setShowPopup(false);
+    setErrorMessage('');
+    setLiveTranscript('');
+    latestTranscriptRef.current = '';
     setResult(null);
   };
 
@@ -253,7 +297,7 @@ export function VoiceAssistantScreen({
             fallbackLabel=""
           />
           <p className="font-body text-body-lg text-light-on-surface text-pretty">
-            不用打字沒關係！按下下面的大麥克風，直接用說的，阿安馬上用燈號告訴您安不安全。
+            不用打字沒關係！按下下面的大麥克風直接說，阿安會照您本人說的話幫您查證並跳出燈號。
           </p>
         </section>
 
@@ -261,7 +305,7 @@ export function VoiceAssistantScreen({
           <button
             type="button"
             onClick={handleToggleRecording}
-            aria-label={recording ? '停止說話並顯示結果' : '按下開始說話'}
+            aria-label={recording ? '說完了，停止錄音並查證' : '按下開始說話'}
             aria-pressed={recording}
             className={`w-44 h-44 rounded-full border-4 flex flex-col items-center justify-center gap-gutter-xs active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-light-primary ${
               recording
@@ -273,20 +317,59 @@ export function VoiceAssistantScreen({
               className="material-symbols-outlined material-symbols-filled text-display-lg"
               aria-hidden="true"
             >
-              mic
+              {recording ? 'stop_circle' : 'mic'}
             </span>
             <span className="font-label text-label-lg whitespace-nowrap">
-              {recording ? '正在聽您說話' : '按下開始說話'}
+              {recording ? '說完了點我' : '按下開始說話'}
             </span>
           </button>
           <p className="font-body text-body-md text-light-on-surface-variant text-center text-pretty">
             {recording
-              ? '說完後再點一下按鈕，阿安就會跳出燈號告訴您！'
+              ? '正在錄音中，請慢慢說，說完再點一下紅色按鈕！'
               : '可以這樣問：「每天喝檸檬水可以治療高血壓嗎？」'}
           </p>
         </section>
 
-        {result && lightStyle && !showPopup && (
+        {recording && (
+          <section className="rounded-xl bg-light-surface-container-lowest border-2 border-light-primary p-gutter-lg flex flex-col gap-gutter-sm">
+            <div className="flex items-center gap-gutter-sm">
+              <span
+                className="material-symbols-outlined text-headline-md text-light-primary shrink-0"
+                aria-hidden="true"
+              >
+                record_voice_over
+              </span>
+              <h2 className="font-headline text-title-lg text-light-on-surface">
+                正在記錄您說的話：
+              </h2>
+            </div>
+            <p className="font-body text-headline-md text-light-on-surface bg-light-surface-container-low rounded-lg p-gutter-md min-h-[72px]">
+              {liveTranscript
+                ? `「${liveTranscript}」`
+                : '正在等您開口說話⋯⋯'}
+            </p>
+          </section>
+        )}
+
+        {errorMessage && !recording && (
+          <section
+            role="alert"
+            className="rounded-xl bg-warning-container text-on-warning-container border-2 border-warning p-gutter-lg flex flex-col gap-gutter-sm"
+          >
+            <div className="flex items-center gap-gutter-sm">
+              <span
+                className="material-symbols-outlined material-symbols-filled text-headline-md text-warning shrink-0"
+                aria-hidden="true"
+              >
+                info
+              </span>
+              <h2 className="font-headline text-title-lg">提醒您</h2>
+            </div>
+            <p className="font-body text-body-lg text-pretty">{errorMessage}</p>
+          </section>
+        )}
+
+        {result && lightStyle && !showPopup && !recording && (
           <>
             <section className="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
               <div className="flex items-center gap-gutter-sm">
@@ -361,7 +444,7 @@ export function VoiceAssistantScreen({
           </>
         )}
 
-        {!result && !recording && (
+        {!result && !recording && !errorMessage && (
           <section className="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm text-center">
             <span
               className="material-symbols-outlined text-headline-lg text-light-primary mx-auto"
@@ -373,7 +456,7 @@ export function VoiceAssistantScreen({
               說完就會跳出結果
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-              您不用自己猜要看哪一個燈，阿安聽完後會直接跳出紅燈、黃燈或綠燈告訴您！
+              阿安會原封不動記下您說的話，聽完後直接跳出紅燈、黃燈或綠燈告訴您！
             </p>
           </section>
         )}

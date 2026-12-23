@@ -307,10 +307,11 @@ export function evaluateVoiceTranscript(text: string): {
   reply: string;
 } {
   const t = text.trim();
+  const title = `語音詢問：「${t}」`;
   if (t.includes('健保') || t.includes('官方') || t.includes('換卡') || t.includes('衛福部')) {
     return {
       status: 'green',
-      title: '「健保局提醒更換新卡方式」宣導',
+      title,
       reply:
         '「這是綠燈！這項訊息與政府官方公告一致，目前沒有發現問題，您可以放心參考喔！」',
     };
@@ -318,14 +319,14 @@ export function evaluateVoiceTranscript(text: string): {
   if (t.includes('檸檬') || t.includes('喝醋') || t.includes('偏方') || t.includes('高血壓')) {
     return {
       status: 'yellow',
-      title: '「喝檸檬水治療高血壓」短片',
+      title,
       reply:
         '「這是黃燈提醒喔！檸檬水或喝醋不能取代處方藥，千萬不要自己停藥，有問題要問醫生喔！」',
     };
   }
   return {
     status: 'red',
-    title: `語音詢問：「${t.slice(0, 18)}${t.length > 18 ? '…' : ''}」`,
+    title,
     reply:
       '「這是紅燈喔！這類說法很可能是電腦合成或誇大不實的假訊息，先別急著購買、匯款或轉傳，可以請家人幫忙再確認一次！」',
   };
