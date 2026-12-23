@@ -12,7 +12,7 @@ interface VerifyResultScreenProps {
   title: string;
   autoRead: boolean;
   shareWarningEnabled: boolean;
-  onStatusChange: (status: VerifyStatus) => void;
+  backLabel?: string;
   onBack: () => void;
   onNavigate: (screen: ScreenId) => void;
   onShareClick: () => void;
@@ -24,30 +24,22 @@ const STATUS_STYLE: Record<
     card: string;
     iconBg: string;
     bulletColor: string;
-    tabActive: string;
-    tabLabel: string;
   }
 > = {
   green: {
     card: 'bg-success-container text-on-success-container border-success',
     iconBg: 'bg-success text-on-success',
     bulletColor: 'text-success',
-    tabActive: 'bg-success text-on-success',
-    tabLabel: '綠燈示範',
   },
   yellow: {
     card: 'bg-warning-container text-on-warning-container border-warning',
     iconBg: 'bg-warning text-on-warning',
     bulletColor: 'text-warning',
-    tabActive: 'bg-warning text-on-warning',
-    tabLabel: '黃燈示範',
   },
   red: {
     card: 'bg-light-error-container text-light-on-error-container border-light-error',
     iconBg: 'bg-light-error text-light-on-error',
     bulletColor: 'text-light-error',
-    tabActive: 'bg-light-error text-light-on-error',
-    tabLabel: '紅燈示範',
   },
 };
 
@@ -56,7 +48,7 @@ export function VerifyResultScreen({
   title,
   autoRead,
   shareWarningEnabled,
-  onStatusChange,
+  backLabel = '返回影片查證',
   onBack,
   onNavigate,
   onShareClick,
@@ -114,33 +106,9 @@ export function VerifyResultScreen({
 
   return (
     <div className="min-h-screen flex flex-col pb-gutter-xl bg-light-surface">
-      <PageHeader title="查證結果" backLabel="返回影片查證" onBack={onBack} />
+      <PageHeader title="查證結果" backLabel={backLabel} onBack={onBack} />
 
       <main className="px-page-margin flex flex-col gap-gutter-lg flex-1">
-        <section
-          aria-label="燈號狀態預覽"
-          className="rounded-lg bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-sm grid grid-cols-3 gap-gutter-xs"
-        >
-          {(['green', 'yellow', 'red'] as VerifyStatus[]).map((s) => {
-            const active = status === s;
-            return (
-              <button
-                key={s}
-                type="button"
-                onClick={() => onStatusChange(s)}
-                aria-pressed={active}
-                className={`min-h-[48px] rounded-sm font-label text-label-md transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                  active
-                    ? STATUS_STYLE[s].tabActive
-                    : 'text-light-on-surface-variant hover:bg-light-surface-container'
-                }`}
-              >
-                {STATUS_STYLE[s].tabLabel}
-              </button>
-            );
-          })}
-        </section>
-
         {title && (
           <p className="font-body text-body-md text-light-on-surface-variant px-1">
             查證對象：<span className="text-light-on-surface font-semibold">{title}</span>

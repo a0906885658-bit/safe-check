@@ -247,8 +247,21 @@ export default function App() {
             title={resultTitle}
             autoRead={autoRead}
             shareWarningEnabled={shareWarning}
-            onStatusChange={setResultStatus}
-            onBack={() => navigateTo('verify-video')}
+            backLabel={
+              previousScreen === 'voice-assistant'
+                ? '返回語音小幫手'
+                : previousScreen === 'verify-history'
+                  ? '返回查證紀錄'
+                  : '返回影片查證'
+            }
+            onBack={() =>
+              navigateTo(
+                previousScreen === 'voice-assistant' ||
+                  previousScreen === 'verify-history'
+                  ? previousScreen
+                  : 'verify-video'
+              )
+            }
             onNavigate={navigateTo}
             onShareClick={() => navigateTo('share-warning')}
           />
@@ -260,6 +273,7 @@ export default function App() {
 
         {screen === 'voice-assistant' && (
           <VoiceAssistantScreen
+            autoRead={autoRead}
             onBack={() => navigateTo('home')}
             onViewFullResult={handleViewResult}
           />
