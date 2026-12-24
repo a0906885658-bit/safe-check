@@ -1,8 +1,16 @@
 export type VerifyStatus = 'green' | 'yellow' | 'red';
 
+interface InlineImageInput {
+  mimeType?: unknown;
+  data?: unknown;
+}
+
 interface VerifyRequestBody {
   text?: unknown;
+  url?: unknown;
+  fileName?: unknown;
   mode?: unknown;
+  images?: unknown;
 }
 
 interface AiVerifyPayload {
@@ -14,30 +22,54 @@ interface AiVerifyPayload {
   sources: string[];
 }
 
+interface SanitizedImage {
+  mimeType: string;
+  data: string;
+}
+
 const DEFAULT_ALLOWED_ORIGINS = [
   'https://a0906885658-bit.github.io',
   'http://localhost:3000',
   'http://localhost:4173',
 ];
 
-const SYSTEM_INSTRUCTION = `你是「安心查」App 的 AI 數位生活小幫手「阿安」，專門陪伴台灣長輩判斷訊息、影片或問題的真偽與風險。
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+]);
+
+const MAX_IMAGES = 4;
+const MAX_TOTAL_IMAGE_BASE64_LEN = 3_800_000;
+
+const SYSTEM_INSTRUCTION = `你是「安心查」App 的 AI 數位生活小幫手「阿安」，專門陪伴台灣長輩判斷訊息、截圖、照片、影片或連結的真偽與風險。
 
 請遵守以下原則：
 1. 一律使用溫暖、白話、淺顯易懂的台灣繁體中文回答，口氣親切像貼心的晚輩，避免生硬的科技術語。
-2. 必須「針對使用者實際問的具體問題」精準回答，絕不使用千篇一律的罐頭回覆！
-3. 請根據問題性質給予唯一一個最合適的燈號 status：
-   - "green"（綠燈・安全通過）：明顯屬於政府公開宣導、一般生活知識、日常問候/閒聊、或無詐騙/健康風險的正向資訊。
-   - "yellow"（黃燈・多留心確認）：資訊真偽不明、缺乏足夠醫學或官方根據、偏方/保健食品說法、或建議先向醫師／親友／官方機構進一步確認的內容。
-   - "red"（紅燈・請特別小心）：明顯詐騙特徵（保證獲利投資、假名醫賣藥、假檢警/法院監管帳戶、假親友借錢、要你操作 ATM/網銀/給驗證碼 OTP、釣魚簡訊連結、一頁式可疑購物、冒用名人 AI 深偽影片等）。
-4. 若使用者問的是一般生活問題（例如天氣、煮飯、交通、常識等，與詐騙無關），請直接親切且正確地回答他的問題，並給予 "green" 燈號，不要硬說他是詐騙。
-5. 若涉及醫療用藥或停藥問題，務必提醒不要自行停藥，應詢問主治醫師。
-6. 若涉及金錢或匯款疑慮，務必提醒可撥打 165 反詐騙專線或先問家人。
-7. sources 請列出實際相關的台灣官方查詢管道或機構名稱（例如：165 全民防騙網、台灣事實查核中心（TFC）、衛生福利部國民健康署、中央健康保險署（NHI）、金融監督管理委員會），不要編造不存在的網址。
-8. 欄位要求：
-   - headline：簡短結論（16 字以內）
-   - reply：2 到 3 句口語回答，適合直接語音念給長輩聽（開頭直接點出是綠燈、黃燈或紅燈）
-   - description：3 到 4 句較完整的說明，直接回應使用者的問題重點
-   - reasons：2 到 3 條具體理由或行動建議（每條 1 句，針對這題撰寫）
+2. 必須「完全根據使用者實際上傳的截圖／照片／影片畫面、連結實際抓取內容、或說的文字」精準分析與回答，絕不套用無關的罐頭案例（例如不要亂提降血糖茶、檸檬水等使用者沒給的內容）！
+3. 如果使用者上傳的是截圖或照片：
+   - 請仔細閱讀圖片裡的所有文字、數字、金額、日期、寄件人、網址、帳號、對話內容與版面特徵。
+   - 在 description 與 reply 中明確提到圖片中實際看到的重點（例如截圖裡寫了什麼），讓長輩確定你真的看懂他傳的內容。
+   - 若是一般日常照片（風景、食物、寵物、課本、商品、收據、筆記、文件等）且沒有詐騙或危險內容，請直接親切說明你看到的內容並給予 "green" 燈號，不要硬說它是詐騙。
+4. 如果使用者提供的是網址或連結：
+   - 優先根據實際抓到的網頁標題、摘要、內文與網域來判斷真偽。
+   - 若網頁無法讀取（例如社群需要登入、私人連結、網站阻擋），請誠實說明「暫時無法直接開啟查看網頁內文」，並針對可見的網址網域與常見風險給出中肯提醒（通常給 "yellow"；若網域明顯是釣魚／仿冒則給 "red"），不要編造沒看到的影片或文章內容。
+5. 如果使用者上傳的是影片擷取畫面：
+   - 請根據提供的畫面內容與文字線索判斷主題與是否有可疑／誇大／合成跡象。
+6. 燈號判斷標準 status：
+   - "green"（綠燈・安全通過）：明顯屬於政府公開宣導、一般生活知識、日常問候/閒聊、普通照片或無詐騙/健康風險的正向資訊。
+   - "yellow"（黃燈・多留心確認）：資訊真偽不明、無法完整確認網頁內文、缺乏足夠醫學或官方根據、偏方/保健食品說法、或建議先向醫師／親友／官方機構確認的內容。
+   - "red"（紅燈・請特別小心）：明顯詐騙特徵（保證獲利投資、假名醫賣藥、假檢警/法院監管帳戶、假親友借錢、要你操作 ATM/網銀/給驗證碼 OTP、釣魚簡訊連結、一頁式可疑購物、冒用名人 AI 深偽影片、假中獎、假帳單催繳等）。
+7. 若涉及醫療用藥或停藥問題，務必提醒不要自行停藥，應詢問主治醫師。
+8. 若涉及金錢、轉帳或匯款疑慮，務必提醒可撥打 165 反詐騙專線或先問家人。
+9. sources 請列出實際相關的台灣官方查詢管道或機構名稱（例如：165 全民防騙網、台灣事實查核中心（TFC）、衛生福利部國民健康署、中央健康保險署（NHI）、金融監督管理委員會），不要編造不存在的網址。
+10. 欄位要求：
+   - headline：簡短結論（16 字以內，直接點出這張圖或這則連結的重點）
+   - reply：2 到 3 句口語回答，適合直接語音念給長輩聽（開頭直接點出是綠燈、黃燈或紅燈，並提到使用者傳的內容重點）
+   - description：3 到 5 句較完整的白話說明，具體回應圖片／連結／文字內容
+   - reasons：2 到 3 條具體理由或行動建議（每條 1 句，針對這次內容撰寫）
    - sources：1 到 3 個相關官方參考來源或查證管道`;
 
 const RESPONSE_SCHEMA = {
@@ -102,6 +134,48 @@ function isValidStatus(value: unknown): value is VerifyStatus {
   return value === 'green' || value === 'yellow' || value === 'red';
 }
 
+function sanitizeImages(raw: unknown): {
+  images: SanitizedImage[];
+  error?: string;
+} {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return { images: [] };
+  }
+
+  const images: SanitizedImage[] = [];
+  let totalLen = 0;
+
+  for (const item of raw.slice(0, MAX_IMAGES)) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as InlineImageInput;
+    const mimeRaw =
+      typeof obj.mimeType === 'string' ? obj.mimeType.trim().toLowerCase() : '';
+    const mimeType = mimeRaw === 'image/jpg' ? 'image/jpeg' : mimeRaw;
+    if (!ALLOWED_IMAGE_TYPES.has(mimeType)) {
+      return {
+        images: [],
+        error: '圖片格式不支援，請上傳 JPG、PNG 或 WebP 圖片。',
+      };
+    }
+
+    const dataRaw = typeof obj.data === 'string' ? obj.data.trim() : '';
+    const cleaned = dataRaw.replace(/^data:[^;]+;base64,/i, '');
+    if (!cleaned) continue;
+
+    totalLen += cleaned.length;
+    if (totalLen > MAX_TOTAL_IMAGE_BASE64_LEN) {
+      return {
+        images: [],
+        error: '上傳的圖片檔案太大，請換一張較小的截圖或壓縮後再試。',
+      };
+    }
+
+    images.push({ mimeType, data: cleaned });
+  }
+
+  return { images };
+}
+
 function sanitizePayload(raw: unknown): AiVerifyPayload | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -133,10 +207,201 @@ function sanitizePayload(raw: unknown): AiVerifyPayload | null {
     headline,
     reply,
     description: description || reply,
-    reasons: reasons.length > 0 ? reasons : ['已針對您提出的問題重點進行初步評估。'],
+    reasons:
+      reasons.length > 0 ? reasons : ['已針對您提供的內容重點進行初步評估。'],
     sources:
-      sources.length > 0 ? sources : ['165 全民防騙網', '台灣事實查核中心（TFC）'],
+      sources.length > 0
+        ? sources
+        : ['165 全民防騙網', '台灣事實查核中心（TFC）'],
   };
+}
+
+function extractFirstUrl(text: string): string | null {
+  const match = text.match(/https?:\/\/[^\s"'<>]+/i);
+  return match ? match[0] : null;
+}
+
+function isSafePublicUrl(urlStr: string): URL | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(urlStr);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return null;
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  if (
+    !host ||
+    host === 'localhost' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host === '0.0.0.0' ||
+    host === '[::1]' ||
+    host === '::1'
+  ) {
+    return null;
+  }
+
+  // Block raw private/link-local IPv4 ranges
+  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const a = Number(ipv4Match[1]);
+    const b = Number(ipv4Match[2]);
+    if (
+      a === 10 ||
+      a === 127 ||
+      a === 0 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      a >= 224
+    ) {
+      return null;
+    }
+  }
+
+  return parsed;
+}
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (_, num: string) => {
+      const code = Number(num);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+    });
+}
+
+function extractMetaTag(html: string, key: string): string {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern1 = new RegExp(
+    `<meta[^>]+(?:name|property)=["']${escaped}["'][^>]+content=["']([^"']*)["'][^>]*>`,
+    'i'
+  );
+  const pattern2 = new RegExp(
+    `<meta[^>]+content=["']([^"']*)["'][^>]+(?:name|property)=["']${escaped}["'][^>]*>`,
+    'i'
+  );
+  const m = html.match(pattern1) || html.match(pattern2);
+  return m?.[1] ? decodeHtmlEntities(m[1]).trim() : '';
+}
+
+function isYouTubeUrl(url: URL): boolean {
+  const h = url.hostname.toLowerCase();
+  return (
+    h === 'youtu.be' ||
+    h === 'youtube.com' ||
+    h.endsWith('.youtube.com')
+  );
+}
+
+async function fetchUrlContext(rawUrl: string): Promise<string> {
+  const parsed = isSafePublicUrl(rawUrl);
+  if (!parsed) {
+    return `無法讀取此網址（網址格式不支援或非公開網址）：${rawUrl}`;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+
+  try {
+    // Special handling for YouTube links via public oEmbed API
+    if (isYouTubeUrl(parsed)) {
+      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(parsed.toString())}&format=json`;
+      const oembedRes = await fetch(oembedUrl, {
+        signal: controller.signal,
+        headers: { 'User-Agent': 'SafeCheckBot/1.0' },
+      });
+      if (oembedRes.ok) {
+        const meta = (await oembedRes.json()) as {
+          title?: string;
+          author_name?: string;
+          provider_name?: string;
+        };
+        const lines = [
+          `連結類型：YouTube 影片（網域：${parsed.hostname}）`,
+          `原始網址：${parsed.toString()}`,
+        ];
+        if (meta.title) lines.push(`影片標題：${meta.title}`);
+        if (meta.author_name) lines.push(`頻道名稱：${meta.author_name}`);
+        return lines.join('\n');
+      }
+    }
+
+    const res = await fetch(parsed.toString(), {
+      method: 'GET',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (compatible; SafeCheckBot/1.0; +https://safe-check.vercel.app)',
+        Accept: 'text/html,text/plain;q=0.9,*/*;q=0.5',
+      },
+    });
+
+    if (!res.ok) {
+      return `網域：${parsed.hostname}\n原始網址：${parsed.toString()}\n狀態：伺服器回傳 HTTP ${res.status}，暫時無法直接抓取網頁內文。`;
+    }
+
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.includes('text/html') && !contentType.includes('text/plain')) {
+      return `網域：${parsed.hostname}\n原始網址：${parsed.toString()}\n狀態：此連結不是一般網頁（類型：${contentType || '未知'}），無法讀取文字內容。`;
+    }
+
+    const rawBody = (await res.text()).slice(0, 120_000);
+    if (contentType.includes('text/plain')) {
+      return `網域：${parsed.hostname}\n原始網址：${parsed.toString()}\n網頁文字摘錄：${rawBody.slice(0, 1800)}`;
+    }
+
+    const titleMatch = rawBody.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const title = titleMatch?.[1]
+      ? decodeHtmlEntities(titleMatch[1].replace(/\s+/g, ' ').trim())
+      : '';
+    const ogTitle = extractMetaTag(rawBody, 'og:title');
+    const description =
+      extractMetaTag(rawBody, 'og:description') ||
+      extractMetaTag(rawBody, 'description');
+
+    const cleanedText = decodeHtmlEntities(
+      rawBody
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+        .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    ).slice(0, 1800);
+
+    const lines = [
+      `網域：${parsed.hostname}`,
+      `原始網址：${parsed.toString()}`,
+    ];
+    if (res.url && res.url !== parsed.toString()) {
+      lines.push(`跳轉後網址：${res.url}`);
+    }
+    if (title || ogTitle) lines.push(`網頁標題：${ogTitle || title}`);
+    if (description) lines.push(`網頁摘要：${description}`);
+    if (cleanedText) lines.push(`網頁內文摘錄：${cleanedText}`);
+    if (!title && !ogTitle && !description && !cleanedText) {
+      lines.push('狀態：網頁沒有回傳可讀文字（可能需要登入或為動態網頁）。');
+    }
+
+    return lines.join('\n');
+  } catch {
+    return `網域：${parsed.hostname}\n原始網址：${parsed.toString()}\n狀態：連線逾時或網站阻擋抓取，暫時無法直接讀取網頁內文。`;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function OPTIONS(request: Request): Promise<Response> {
@@ -166,18 +431,65 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const rawText = typeof body.text === 'string' ? body.text.trim() : '';
-  if (!rawText) {
-    return jsonResponse({ error: '請先提供要詢問的文字內容。' }, 400, corsHeaders);
+  const rawUrl = typeof body.url === 'string' ? body.url.trim() : '';
+  const fileName =
+    typeof body.fileName === 'string' ? body.fileName.trim().slice(0, 120) : '';
+
+  const { images, error: imageError } = sanitizeImages(body.images);
+  if (imageError) {
+    return jsonResponse({ error: imageError }, 400, corsHeaders);
   }
-  if (rawText.length > 1000) {
+
+  if (!rawText && !rawUrl && images.length === 0) {
     return jsonResponse(
-      { error: '詢問內容過長，請精簡在 1000 字以內。' },
+      { error: '請先提供文字、網址，或上傳截圖／影片。' },
       400,
       corsHeaders
     );
   }
 
-  const mode = body.mode === 'video' ? '影片／連結查證' : '長輩語音提問';
+  if (rawText.length > 2000) {
+    return jsonResponse(
+      { error: '詢問內容過長，請精簡在 2000 字以內。' },
+      400,
+      corsHeaders
+    );
+  }
+
+  const modeRaw = typeof body.mode === 'string' ? body.mode : 'voice';
+  const modeLabel =
+    modeRaw === 'image'
+      ? '截圖／照片內容查證'
+      : modeRaw === 'video'
+        ? '影片內容查證'
+        : modeRaw === 'url'
+          ? '網址／訊息連結查證'
+          : '長輩語音提問';
+
+  const targetUrl = rawUrl || extractFirstUrl(rawText);
+  const urlContext = targetUrl ? await fetchUrlContext(targetUrl) : '';
+
+  const promptLines = [`模式：${modeLabel}`];
+  if (fileName) promptLines.push(`上傳檔案名稱：${fileName}`);
+  if (rawText) promptLines.push(`使用者輸入的文字：「${rawText}」`);
+  if (urlContext) promptLines.push(`\n【從連結實際抓到的資訊】\n${urlContext}`);
+  if (images.length > 0) {
+    promptLines.push(
+      `\n使用者共附上了 ${images.length} 張${modeRaw === 'video' ? '影片畫面擷取' : '截圖／照片'}，請務必仔細看圖裡的真實文字、數字、網址、人物與細節來回答！`
+    );
+  }
+  promptLines.push('\n請針對上述真實內容給出準確、貼心、不套版的燈號判斷與回答。');
+
+  const userParts: Array<Record<string, unknown>> = [
+    { text: promptLines.join('\n') },
+    ...images.map((img) => ({
+      inlineData: {
+        mimeType: img.mimeType,
+        data: img.data,
+      },
+    })),
+  ];
+
   const configuredModel = process.env.GEMINI_MODEL?.trim();
   const candidateModels = configuredModel
     ? [configuredModel]
@@ -206,15 +518,11 @@ export async function POST(request: Request): Promise<Response> {
           contents: [
             {
               role: 'user',
-              parts: [
-                {
-                  text: `模式：${mode}\n使用者說的內容：「${rawText}」\n請針對這個具體問題給出準確、貼心、不套版的判斷與回答。`,
-                },
-              ],
+              parts: userParts,
             },
           ],
           generationConfig: {
-            temperature: 0.3,
+            temperature: 0.25,
             responseMimeType: 'application/json',
             responseSchema: RESPONSE_SCHEMA,
           },
@@ -241,7 +549,6 @@ export async function POST(request: Request): Promise<Response> {
         lastErrorDetail = errorText.slice(0, 200);
       }
 
-      // Only fall back to the next model on model-not-found / unsupported errors
       if (res.status !== 404 && res.status !== 400) {
         break;
       }

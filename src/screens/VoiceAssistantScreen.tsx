@@ -167,7 +167,7 @@ export function VoiceAssistantScreen({
     setErrorMessage('');
     setAnalyzing(true);
 
-    const analysis = await analyzeVoiceQuestion(spoken, 'voice');
+    const analysis = await analyzeVoiceQuestion(spoken);
     if (!mountedRef.current) return;
 
     const nextResult: VoiceResult = {

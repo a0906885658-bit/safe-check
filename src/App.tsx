@@ -175,16 +175,21 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
-  const handleSubmitVerification = (status: VerifyStatus, title: string) => {
+  const handleSubmitVerification = (
+    status: VerifyStatus,
+    title: string,
+    analysis?: VerifyAnalysis
+  ) => {
     setResultStatus(status);
     setResultTitle(title);
-    setResultAnalysis(null);
+    setResultAnalysis(analysis ?? null);
     const newRecord: HistoryItem = {
       id: `item-${Date.now()}`,
       status,
       title,
-      summary: STATUS_SUMMARY[status],
+      summary: analysis ? analysis.headline : STATUS_SUMMARY[status],
       time: formatCurrentTimeLabel(),
+      analysis,
     };
     setHistory((prev) => [newRecord, ...prev].slice(0, 20));
     navigateTo('verify-result');
@@ -325,7 +330,9 @@ export default function App() {
           <VerifyHistoryScreen
             history={history}
             onBack={handleHistoryBack}
-            onSelectRecord={(item) => handleViewResult(item.status, item.title)}
+            onSelectRecord={(item) =>
+              handleViewResult(item.status, item.title, item.analysis)
+            }
           />
         )}
 

@@ -2,6 +2,7 @@ import appIconCover from '../assets/images/app_icon_cover_1798018133128.jpg';
 import mascotHappy from '../assets/images/mascot_turtle_happy_1798018132451.jpg';
 import mascotRemind from '../assets/images/mascot_turtle_remind_1798018133513.jpg';
 import academyFakeVideoClue from '../assets/images/academy_fake_video_clue_1798018133173.jpg';
+import type { VerifyAnalysis } from '../utils/aiVerify';
 
 export type ScreenId =
   | 'cover'
@@ -25,6 +26,7 @@ export interface HistoryItem {
   title: string;
   summary: string;
   time: string;
+  analysis?: VerifyAnalysis;
 }
 
 export interface FamilyMember {

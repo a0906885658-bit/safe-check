@@ -1,4 +1,7 @@
 import type { VerifyStatus } from '../data/anxinData';
+import type { PreparedImagePayload } from './mediaPrep';
+
+export type VerifyMode = 'voice' | 'url' | 'image' | 'video';
 
 export interface VerifyAnalysis {
   status: VerifyStatus;
@@ -10,6 +13,15 @@ export interface VerifyAnalysis {
   sources: string[];
   isAiPowered: boolean;
   fallbackNote?: string;
+}
+
+export interface AnalyzeContentRequest {
+  mode: VerifyMode;
+  text?: string;
+  url?: string;
+  fileName?: string;
+  images?: PreparedImagePayload[];
+  displayTitle: string;
 }
 
 interface RemoteVerifyResponse {
@@ -40,7 +52,7 @@ function includesAny(text: string, keywords: string[]): boolean {
   return keywords.some((kw) => text.includes(kw));
 }
 
-function buildLocalAnalysis(
+function buildVoiceLocalAnalysis(
   text: string,
   fallbackNote?: string
 ): VerifyAnalysis {
@@ -289,23 +301,53 @@ function buildLocalAnalysis(
   };
 }
 
-export async function analyzeVoiceQuestion(
-  text: string,
-  mode: 'voice' | 'video' = 'voice'
-): Promise<VerifyAnalysis> {
-  const cleanText = text.trim();
-  const title = `語音詢問：「${cleanText}」`;
-  const endpoint = resolveAiEndpoint();
+function buildMediaUnavailableAnalysis(
+  req: AnalyzeContentRequest,
+  reasonNote: string
+): VerifyAnalysis {
+  const kindLabel =
+    req.mode === 'image'
+      ? '截圖／照片'
+      : req.mode === 'video'
+        ? '影片'
+        : '網址／連結';
 
+  return {
+    status: 'yellow',
+    title: req.displayTitle,
+    headline: `暫時無法讀取這則${kindLabel}`,
+    reply: `「這是黃燈提醒喔！目前 AI 服務暫時無法完成這則${kindLabel}的分析，為了安全起見，先不要急著點擊連結、匯款或轉傳，可以稍後再試一次，或請家人幫忙看一下喔！」`,
+    description: reasonNote,
+    reasons: [
+      `我們沒有套用任何不相干的舊案例來誤導您，因此先給予黃燈提醒。`,
+      '若內容涉及匯款、驗證碼或健康用藥，建議直接詢問家人或撥打 165 專線。',
+    ],
+    sources: ['165 全民防騙網', '台灣事實查核中心（TFC）'],
+    isAiPowered: false,
+    fallbackNote: reasonNote,
+  };
+}
+
+export async function analyzeContent(
+  req: AnalyzeContentRequest
+): Promise<VerifyAnalysis> {
+  const endpoint = resolveAiEndpoint();
   if (!endpoint) {
-    return buildLocalAnalysis(
-      cleanText,
-      '目前尚未設定雲端 AI 服務網址（VITE_AI_API_URL），已先以內建智慧分類給您針對性提醒。'
+    if (req.mode === 'voice' && req.text) {
+      return buildVoiceLocalAnalysis(
+        req.text,
+        '目前尚未設定雲端 AI 服務網址（VITE_AI_API_URL），已先以內建智慧分類給您針對性提醒。'
+      );
+    }
+    return buildMediaUnavailableAnalysis(
+      req,
+      '目前尚未連接雲端 AI 服務，暫時無法直接解讀這份檔案或連結。請稍後在正式網址（https://safe-check.vercel.app）再試一次。'
     );
   }
 
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 15000);
+  const timeoutMs = req.images && req.images.length > 0 ? 30000 : 20000;
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const res = await fetch(endpoint, {
@@ -313,12 +355,25 @@ export async function analyzeVoiceQuestion(
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ text: cleanText, mode }),
+      body: JSON.stringify({
+        mode: req.mode,
+        text: req.text?.trim() || undefined,
+        url: req.url?.trim() || undefined,
+        fileName: req.fileName?.trim() || undefined,
+        images: req.images && req.images.length > 0 ? req.images : undefined,
+      }),
       signal: controller.signal,
     });
 
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+      let serverMsg = '';
+      try {
+        const errJson = (await res.json()) as { error?: string };
+        if (errJson?.error) serverMsg = errJson.error;
+      } catch {
+        // ignore parse error
+      }
+      throw new Error(serverMsg || `HTTP ${res.status}`);
     }
 
     const data = (await res.json()) as Partial<RemoteVerifyResponse>;
@@ -334,26 +389,44 @@ export async function analyzeVoiceQuestion(
 
     return {
       status: data.status,
-      title,
+      title: req.displayTitle,
       headline: data.headline,
       reply: data.reply,
       description: data.description || data.reply,
       reasons:
         Array.isArray(data.reasons) && data.reasons.length > 0
           ? data.reasons
-          : ['已由 AI 針對您的提問重點進行分析。'],
+          : ['已由 AI 針對您提供的實際內容進行分析。'],
       sources:
         Array.isArray(data.sources) && data.sources.length > 0
           ? data.sources
           : ['165 全民防騙網', '台灣事實查核中心（TFC）'],
       isAiPowered: true,
     };
-  } catch {
-    return buildLocalAnalysis(
-      cleanText,
-      'AI 服務暫時無法連線，已先以內建智慧分類為您提供即時提醒。'
-    );
+  } catch (err) {
+    const msg =
+      err instanceof Error && err.name === 'AbortError'
+        ? '連線逾時，AI 分析時間較長，請稍後再試一次。'
+        : err instanceof Error && err.message && !err.message.startsWith('HTTP ')
+          ? err.message
+          : 'AI 服務暫時無法連線，請稍後再試一次。';
+
+    if (req.mode === 'voice' && req.text) {
+      return buildVoiceLocalAnalysis(req.text, msg);
+    }
+    return buildMediaUnavailableAnalysis(req, msg);
   } finally {
     window.clearTimeout(timer);
   }
+}
+
+export async function analyzeVoiceQuestion(
+  text: string
+): Promise<VerifyAnalysis> {
+  const cleanText = text.trim();
+  return analyzeContent({
+    mode: 'voice',
+    text: cleanText,
+    displayTitle: `語音詢問：「${cleanText}」`,
+  });
 }
