@@ -55,10 +55,10 @@ export async function OPTIONS(request: Request): Promise<Response> {
   });
 }
 
-async function translateToTaiwaneseTailo(
+async function convertToTaiwaneseHanji(
   text: string,
   apiKey: string
-): Promise<{ hanji: string; tailo: string }> {
+): Promise<string> {
   const configuredModel = process.env.GEMINI_MODEL?.trim();
   const models = configuredModel
     ? [configuredModel]
@@ -77,11 +77,27 @@ async function translateToTaiwaneseTailo(
           systemInstruction: {
             parts: [
               {
-                text: `請把使用者提供的國語短句，改寫成道地的台灣台語（台灣閩南語 / Hokkien），並同時輸出「台語漢字」與「教育部臺羅拼音（Tâi-lô）」。
+                text: `請把使用者提供的國語短句，改寫成台灣教育部推薦用字、最道地順口的「台語（台灣閩南語）口語漢字」。
 規則：
-1. 請用 JSON 輸出：{"hanji":"...","tailo":"..."}
-2. hanji：自然親切的台語口語漢字（例如：綠燈→青燈、不要→毋通、小心→愛細膩、吃→食、眼睛→目睭）。
-3. tailo：必須是「純教育部臺羅拼音」（只能使用英文字母、聲調符號、連字號與標點符號，絕對不可夾雜任何中文字／漢字！例如幫助是 pang-tsōo，安全是 an-tsuân）。`,
+1. 只輸出改寫後的台語漢字句子本身，不要加任何解釋、括號、注音或羅馬拼音。
+2. 務必使用教育部標準台語用字，讓台語斷詞引擎發音完全標準：
+   - 阿嬤 → 阿媽
+   - 綠燈 → 青燈
+   - 不要 / 千萬不要 → 毋通 / 千萬毋通
+   - 沒有 → 無
+   - 這個 / 這題 → 這个 / 這題
+   - 吃 → 食
+   - 眼睛 → 目睭
+   - 真的 → 真正
+   - 很 / 非常 → 真
+   - 小心 → 愛細膩
+   - 沒關係 → 無要緊
+   - 詐騙 / 騙人 → 騙錢
+   - 問醫生 → 問醫生
+   - 趕快 → 緊
+   - 知道 → 知影
+   - 聽 → 聽
+3. 盡量簡短、自然、口語化，像親切的晚輩跟阿公阿媽講台語。`,
               },
             ],
           },
@@ -93,15 +109,6 @@ async function translateToTaiwaneseTailo(
           ],
           generationConfig: {
             temperature: 0.2,
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                hanji: { type: 'STRING' },
-                tailo: { type: 'STRING' },
-              },
-              required: ['hanji', 'tailo'],
-            },
           },
         }),
       });
@@ -116,19 +123,46 @@ async function translateToTaiwaneseTailo(
         }>;
       };
       const raw = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (!raw) continue;
-      const parsed = JSON.parse(raw) as { hanji?: string; tailo?: string };
-      const hanji = (parsed.hanji || text).replace(/[「」"]/g, '').trim();
-      const tailo = (parsed.tailo || '').replace(/[「」"]/g, '').trim();
-      if (tailo) {
-        return { hanji, tailo };
+      if (raw) {
+        return raw
+          .replace(/[「」"]/g, '')
+          .replace(/阿嬤/g, '阿媽')
+          .trim();
       }
     } catch {
       // Fall back to next model or original text
     }
   }
 
-  return { hanji: text, tailo: '' };
+  return text.replace(/阿嬤/g, '阿媽');
+}
+
+async function convertHanjiToTailoWithIthuan(hanji: string): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch('https://hokbu.ithuan.tw/tau', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': 'SafeCheckApp/1.0 (+https://safe-check.vercel.app)',
+      },
+      body: `taibun=${encodeURIComponent(hanji)}`,
+    });
+    if (!res.ok) {
+      console.error('Ithuan tau HTTP error:', res.status);
+      return null;
+    }
+    const data = (await res.json()) as { KIP?: string };
+    const kip = typeof data?.KIP === 'string' ? data.KIP.trim() : '';
+    return kip || null;
+  } catch (err) {
+    console.error('Ithuan tau fetch failed:', err);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 interface TtsCandidate {
@@ -291,22 +325,26 @@ export async function POST(request: Request): Promise<Response> {
   let spokenText = baseText;
   let ttsInputText = baseText;
   if (language === 'nan') {
-    const converted = await translateToTaiwaneseTailo(baseText, apiKey);
-    spokenText = converted.hanji;
-    ttsInputText = converted.tailo || converted.hanji;
+    // Step 1: Mandarin -> MOE-standard Taiwanese Hanji via Gemini
+    const hanji = await convertToTaiwaneseHanji(baseText, apiKey);
+    spokenText = hanji;
 
-    // Use authentic Taiwanese Hokkien TTS engine (意傳科技・媠聲) when we have Tâi-lô
-    if (converted.tailo) {
-      const ithuanAudio = await synthesizeWithIthuan(converted.tailo);
+    // Step 2: Hanji -> dictionary-accurate Tâi-lô (KIP) via 意傳科技 鬥拍字
+    const tailo = await convertHanjiToTailoWithIthuan(hanji);
+    ttsInputText = tailo || hanji;
+
+    // Step 3: Tâi-lô -> authentic Taiwanese Hokkien MP3 via 意傳科技 媠聲
+    if (tailo) {
+      const ithuanAudio = await synthesizeWithIthuan(tailo);
       if (ithuanAudio) {
         return jsonResponse(
           {
             audioBase64: ithuanAudio.audioBase64,
             mimeType: ithuanAudio.mimeType,
-            model: 'ithuan-suisiann',
+            model: 'ithuan-tau-suisiann',
             language: 'nan',
             spokenText,
-            tailo: converted.tailo,
+            tailo,
           },
           200,
           corsHeaders
