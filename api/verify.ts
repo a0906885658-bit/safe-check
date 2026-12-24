@@ -549,7 +549,14 @@ export async function POST(request: Request): Promise<Response> {
         lastErrorDetail = errorText.slice(0, 200);
       }
 
-      if (res.status !== 404 && res.status !== 400) {
+      // Fall back to the next model on model-not-found, unsupported, or transient capacity errors
+      if (
+        res.status !== 404 &&
+        res.status !== 400 &&
+        res.status !== 429 &&
+        res.status !== 500 &&
+        res.status !== 503
+      ) {
         break;
       }
     }
