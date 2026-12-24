@@ -55,10 +55,10 @@ export async function OPTIONS(request: Request): Promise<Response> {
   });
 }
 
-async function translateToTaiwaneseHokkien(
+async function translateToTaiwaneseTailo(
   text: string,
   apiKey: string
-): Promise<string> {
+): Promise<{ hanji: string; tailo: string }> {
   const configuredModel = process.env.GEMINI_MODEL?.trim();
   const models = configuredModel
     ? [configuredModel]
@@ -77,11 +77,11 @@ async function translateToTaiwaneseHokkien(
           systemInstruction: {
             parts: [
               {
-                text: `請把使用者提供的國語短句，改寫成台灣長輩平常聽得懂、非常道地親切的「台語（台灣閩南語）口語漢字」。
+                text: `請把使用者提供的國語短句，改寫成道地的台灣台語（台灣閩南語 / Hokkien），並同時輸出「台語漢字」與「教育部臺羅拼音（Tâi-lô）」。
 規則：
-1. 只輸出改寫後的台語口語句子本身，不要加任何解釋、括號、注音或羅馬拼音。
-2. 保留原本的燈號與意思（例如：綠燈→青燈、黃燈→黃燈、紅燈→紅燈；不要→毋通；小心→愛細膩；詐騙→騙錢／詐騙；沒有問題→無問題；看一下→看覓）。
-3. 語氣像溫暖的晚輩在跟阿公阿嬤講話，簡短順口，適合直接念出來。`,
+1. 請用 JSON 輸出：{"hanji":"...","tailo":"..."}
+2. hanji：自然親切的台語口語漢字（例如：綠燈→青燈、不要→毋通、小心→愛細膩、吃→食、眼睛→目睭）。
+3. tailo：對應的正確教育部臺羅拼音（含聲調符號，詞與詞之間用空白與連字號分開，不要加任何解釋）。`,
               },
             ],
           },
@@ -92,7 +92,16 @@ async function translateToTaiwaneseHokkien(
             },
           ],
           generationConfig: {
-            temperature: 0.3,
+            temperature: 0.2,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                hanji: { type: 'STRING' },
+                tailo: { type: 'STRING' },
+              },
+              required: ['hanji', 'tailo'],
+            },
           },
         }),
       });
@@ -106,16 +115,20 @@ async function translateToTaiwaneseHokkien(
           };
         }>;
       };
-      const translated = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (translated) {
-        return translated.replace(/[「」"]/g, '').trim();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as { hanji?: string; tailo?: string };
+      const hanji = (parsed.hanji || text).replace(/[「」"]/g, '').trim();
+      const tailo = (parsed.tailo || '').replace(/[「」"]/g, '').trim();
+      if (tailo) {
+        return { hanji, tailo };
       }
     } catch {
       // Fall back to next model or original text
     }
   }
 
-  return text;
+  return { hanji: text, tailo: '' };
 }
 
 interface TtsCandidate {
@@ -129,18 +142,21 @@ function buildCandidates(
   language: SpeechLanguage
 ): TtsCandidate[] {
   const configuredModel = process.env.GEMINI_TTS_MODEL?.trim();
+  // Prefer full gemini-3.8-flash-tts for Taiwanese Hokkien as it handles regional dialects better than lite
   const models = configuredModel
     ? [configuredModel]
-    : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
+    : language === 'nan'
+      ? ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-2.5-flash-preview-tts']
+      : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
 
   const stylePrompt =
     language === 'nan'
-      ? 'authentic Taiwanese Hokkien (台灣閩南語 / 台語, Taiwan accent), warm, friendly, clear, and slightly brisk conversational pace speaking kindly to an elderly person'
+      ? 'Speak strictly in authentic Taiwanese Hokkien (台灣閩南語 / 台語 / Southern Min), NOT Mandarin Chinese and NOT Mandarin with Taiwanese accent. Pronounce the Tâi-lô romanization naturally with Taiwanese tones. Warm, friendly, clear, and slightly brisk conversational pace.'
       : 'warm, friendly, clear, and slightly brisk Taiwanese Mandarin voice speaking kindly to an elderly person';
 
   const legacyPrefix =
     language === 'nan'
-      ? '請用道地、溫暖、親切且語速稍微輕快清楚的台灣台語（閩南語）念出以下文字：'
+      ? '請不要用國語或台灣國語，必須用純正的台灣台語（閩南語 / Hokkien）念出以下臺羅拼音內容：'
       : '請用溫暖、親切、語速稍微輕快清楚的台灣國語念出以下文字：';
 
   const candidates: TtsCandidate[] = [];
@@ -234,17 +250,20 @@ export async function POST(request: Request): Promise<Response> {
       ? body.voice.trim()
       : 'Kore';
 
-  const spokenText =
-    language === 'nan'
-      ? await translateToTaiwaneseHokkien(baseText, apiKey)
-      : baseText;
+  let spokenText = baseText;
+  let ttsInputText = baseText;
+  if (language === 'nan') {
+    const converted = await translateToTaiwaneseTailo(baseText, apiKey);
+    spokenText = converted.hanji;
+    ttsInputText = converted.tailo || converted.hanji;
+  }
 
   try {
     let lastStatus = 502;
     let lastDetail = '';
     let lastModel = '';
 
-    for (const candidate of buildCandidates(spokenText, voice, language)) {
+    for (const candidate of buildCandidates(ttsInputText, voice, language)) {
       lastModel = candidate.model;
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate.model)}:generateContent`;
 
