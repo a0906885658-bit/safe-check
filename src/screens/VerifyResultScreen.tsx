@@ -10,6 +10,7 @@ import {
   speakWithAiVoice,
   stopSpeaking,
   unlockAudioPlayback,
+  type SpeechLanguage,
 } from '../utils/speech';
 
 interface VerifyResultScreenProps {
@@ -61,9 +62,10 @@ export function VerifyResultScreen({
   onShareClick,
 }: VerifyResultScreenProps) {
   const [showSources, setShowSources] = useState(false);
-  const [speechState, setSpeechState] = useState<
-    'idle' | 'loading' | 'playing-ai' | 'playing-browser'
-  >('idle');
+  const [speechState, setSpeechState] = useState<{
+    mode: 'idle' | 'loading' | 'playing-ai' | 'playing-browser';
+    lang: SpeechLanguage;
+  }>({ mode: 'idle', lang: 'zh' });
   const [shareToast, setShareToast] = useState('');
 
   const baseData = CASE_DATA[status];
@@ -83,22 +85,29 @@ export function VerifyResultScreen({
   useEffect(() => {
     let active = true;
     stopSpeaking();
-    setSpeechState('idle');
+    setSpeechState({ mode: 'idle', lang: 'zh' });
     setShareToast('');
     if (autoRead) {
-      void speakWithAiVoice(data.speech, {
-        onLoading: () => {
-          if (active) setSpeechState('loading');
+      void speakWithAiVoice(
+        data.speech,
+        {
+          onLoading: () => {
+            if (active) setSpeechState({ mode: 'loading', lang: 'zh' });
+          },
+          onStart: (source) => {
+            if (active) {
+              setSpeechState({
+                mode: source === 'ai' ? 'playing-ai' : 'playing-browser',
+                lang: 'zh',
+              });
+            }
+          },
+          onEnd: () => {
+            if (active) setSpeechState({ mode: 'idle', lang: 'zh' });
+          },
         },
-        onStart: (source) => {
-          if (active) {
-            setSpeechState(source === 'ai' ? 'playing-ai' : 'playing-browser');
-          }
-        },
-        onEnd: () => {
-          if (active) setSpeechState('idle');
-        },
-      });
+        'zh'
+      );
     }
     return () => {
       active = false;
@@ -106,30 +115,52 @@ export function VerifyResultScreen({
     };
   }, [status, autoRead, data.speech]);
 
-  const handleToggleSpeak = () => {
+  const handleToggleSpeak = (language: SpeechLanguage) => {
     unlockAudioPlayback();
-    if (speechState !== 'idle') {
+    if (speechState.mode !== 'idle' && speechState.lang === language) {
       stopSpeaking();
-      setSpeechState('idle');
+      setSpeechState({ mode: 'idle', lang: language });
       return;
     }
-    void speakWithAiVoice(data.speech, {
-      onLoading: () => setSpeechState('loading'),
-      onStart: (source) =>
-        setSpeechState(source === 'ai' ? 'playing-ai' : 'playing-browser'),
-      onEnd: () => setSpeechState('idle'),
-    });
+    void speakWithAiVoice(
+      data.speech,
+      {
+        onLoading: () => setSpeechState({ mode: 'loading', lang: language }),
+        onStart: (source) =>
+          setSpeechState({
+            mode: source === 'ai' ? 'playing-ai' : 'playing-browser',
+            lang: language,
+          }),
+        onEnd: () => setSpeechState({ mode: 'idle', lang: language }),
+      },
+      language
+    );
   };
 
-  const isSpeaking = speechState !== 'idle';
-  const speakButtonLabel =
-    speechState === 'loading'
-      ? '正在準備 AI 語音⋯⋯'
-      : speechState === 'playing-ai'
-        ? 'AI 語音念給您聽⋯⋯（點一下停止）'
-        : speechState === 'playing-browser'
-          ? '正在念給您聽⋯⋯（點一下停止）'
-          : '聽 AI 語音念出來';
+  const getSpeakButtonState = (language: SpeechLanguage) => {
+    const isActive =
+      speechState.mode !== 'idle' && speechState.lang === language;
+    const langName = language === 'nan' ? '台語' : '中文';
+    if (!isActive) {
+      return {
+        active: false,
+        label: `聽${langName} AI 語音念出來`,
+      };
+    }
+    if (speechState.mode === 'loading') {
+      return {
+        active: true,
+        label: `正在準備${langName}語音⋯⋯`,
+      };
+    }
+    return {
+      active: true,
+      label: `${langName}念給您聽⋯⋯（點一下停止）`,
+    };
+  };
+
+  const zhSpeak = getSpeakButtonState('zh');
+  const nanSpeak = getSpeakButtonState('nan');
 
   const handleShareAction = async () => {
     if (shareWarningEnabled && status !== 'green') {
@@ -211,16 +242,30 @@ export function VerifyResultScreen({
         <div className="flex flex-col gap-gutter-md">
           <button
             type="button"
-            onClick={handleToggleSpeak}
+            onClick={() => handleToggleSpeak('zh')}
             className="w-full min-h-[60px] rounded-md bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:bg-light-primary-container active:scale-95 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-light-primary"
           >
             <span
               className="material-symbols-outlined material-symbols-filled text-headline-lg shrink-0"
               aria-hidden="true"
             >
-              {isSpeaking ? 'stop_circle' : 'volume_up'}
+              {zhSpeak.active ? 'stop_circle' : 'volume_up'}
             </span>
-            <span className="font-label text-label-lg">{speakButtonLabel}</span>
+            <span className="font-label text-label-lg">{zhSpeak.label}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleToggleSpeak('nan')}
+            className="w-full min-h-[60px] rounded-md bg-light-surface-container-low border-2 border-light-primary text-light-primary px-gutter-lg py-gutter-md flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container active:scale-95 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-light-primary"
+          >
+            <span
+              className="material-symbols-outlined material-symbols-filled text-headline-lg shrink-0"
+              aria-hidden="true"
+            >
+              {nanSpeak.active ? 'stop_circle' : 'record_voice_over'}
+            </span>
+            <span className="font-label text-label-lg">{nanSpeak.label}</span>
           </button>
 
           <button

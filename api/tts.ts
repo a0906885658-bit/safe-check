@@ -1,7 +1,10 @@
 interface TtsRequestBody {
   text?: unknown;
   voice?: unknown;
+  language?: unknown;
 }
+
+type SpeechLanguage = 'zh' | 'nan';
 
 const DEFAULT_ALLOWED_ORIGINS = [
   'https://a0906885658-bit.github.io',
@@ -52,16 +55,93 @@ export async function OPTIONS(request: Request): Promise<Response> {
   });
 }
 
+async function translateToTaiwaneseHokkien(
+  text: string,
+  apiKey: string
+): Promise<string> {
+  const configuredModel = process.env.GEMINI_MODEL?.trim();
+  const models = configuredModel
+    ? [configuredModel]
+    : ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+
+  for (const model of models) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [
+              {
+                text: `請把使用者提供的國語短句，改寫成台灣長輩平常聽得懂、非常道地親切的「台語（台灣閩南語）口語漢字」。
+規則：
+1. 只輸出改寫後的台語口語句子本身，不要加任何解釋、括號、注音或羅馬拼音。
+2. 保留原本的燈號與意思（例如：綠燈→青燈、黃燈→黃燈、紅燈→紅燈；不要→毋通；小心→愛細膩；詐騙→騙錢／詐騙；沒有問題→無問題；看一下→看覓）。
+3. 語氣像溫暖的晚輩在跟阿公阿嬤講話，簡短順口，適合直接念出來。`,
+              },
+            ],
+          },
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text }],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.3,
+          },
+        }),
+      });
+
+      if (!res.ok) continue;
+
+      const data = (await res.json()) as {
+        candidates?: Array<{
+          content?: {
+            parts?: Array<{ text?: string }>;
+          };
+        }>;
+      };
+      const translated = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (translated) {
+        return translated.replace(/[「」"]/g, '').trim();
+      }
+    } catch {
+      // Fall back to next model or original text
+    }
+  }
+
+  return text;
+}
+
 interface TtsCandidate {
   model: string;
   body: Record<string, unknown>;
 }
 
-function buildCandidates(text: string, voice: string): TtsCandidate[] {
+function buildCandidates(
+  text: string,
+  voice: string,
+  language: SpeechLanguage
+): TtsCandidate[] {
   const configuredModel = process.env.GEMINI_TTS_MODEL?.trim();
   const models = configuredModel
     ? [configuredModel]
     : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
+
+  const stylePrompt =
+    language === 'nan'
+      ? 'authentic Taiwanese Hokkien (台灣閩南語 / 台語, Taiwan accent), warm, friendly, clear, and slightly brisk conversational pace speaking kindly to an elderly person'
+      : 'warm, friendly, clear, and slightly brisk Taiwanese Mandarin voice speaking kindly to an elderly person';
+
+  const legacyPrefix =
+    language === 'nan'
+      ? '請用道地、溫暖、親切且語速稍微輕快清楚的台灣台語（閩南語）念出以下文字：'
+      : '請用溫暖、親切、語速稍微輕快清楚的台灣國語念出以下文字：';
 
   const candidates: TtsCandidate[] = [];
   for (const model of models) {
@@ -76,7 +156,7 @@ function buildCandidates(text: string, voice: string): TtsCandidate[] {
                 {
                   text,
                   speech_metadata: {
-                    style: 'warm, gentle, slow, and reassuring Taiwanese Mandarin voice speaking kindly to an elderly person',
+                    style: stylePrompt,
                   },
                 },
               ],
@@ -101,7 +181,7 @@ function buildCandidates(text: string, voice: string): TtsCandidate[] {
               role: 'user',
               parts: [
                 {
-                  text: `請用溫暖、親切、放慢語速的台灣國語念出以下文字：\n${text}`,
+                  text: `${legacyPrefix}\n${text}`,
                 },
               ],
             },
@@ -146,18 +226,25 @@ export async function POST(request: Request): Promise<Response> {
   if (!rawText) {
     return jsonResponse({ error: '請提供要轉換為語音的文字。' }, 400, corsHeaders);
   }
-  const text = rawText.slice(0, 600);
+
+  const language: SpeechLanguage = body.language === 'nan' ? 'nan' : 'zh';
+  const baseText = rawText.slice(0, 600);
   const voice =
     typeof body.voice === 'string' && body.voice.trim()
       ? body.voice.trim()
       : 'Kore';
+
+  const spokenText =
+    language === 'nan'
+      ? await translateToTaiwaneseHokkien(baseText, apiKey)
+      : baseText;
 
   try {
     let lastStatus = 502;
     let lastDetail = '';
     let lastModel = '';
 
-    for (const candidate of buildCandidates(text, voice)) {
+    for (const candidate of buildCandidates(spokenText, voice, language)) {
       lastModel = candidate.model;
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate.model)}:generateContent`;
 
@@ -185,7 +272,13 @@ export async function POST(request: Request): Promise<Response> {
         } catch {
           lastDetail = errText.slice(0, 200);
         }
-        if (res.status !== 404 && res.status !== 400) {
+        if (
+          res.status !== 404 &&
+          res.status !== 400 &&
+          res.status !== 429 &&
+          res.status !== 500 &&
+          res.status !== 503
+        ) {
           break;
         }
         continue;
@@ -215,6 +308,8 @@ export async function POST(request: Request): Promise<Response> {
           audioBase64: inline.data,
           mimeType: inline.mimeType || 'audio/wav',
           model: candidate.model,
+          language,
+          spokenText,
         },
         200,
         corsHeaders

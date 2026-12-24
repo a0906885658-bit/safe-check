@@ -10,6 +10,7 @@ import {
   speakWithAiVoice,
   stopSpeaking,
   unlockAudioPlayback,
+  type SpeechLanguage,
 } from '../utils/speech';
 
 interface VoiceAssistantScreenProps {
@@ -105,9 +106,10 @@ export function VoiceAssistantScreen({
 }: VoiceAssistantScreenProps) {
   const [recording, setRecording] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
-  const [speechState, setSpeechState] = useState<
-    'idle' | 'loading' | 'playing-ai' | 'playing-browser'
-  >('idle');
+  const [speechState, setSpeechState] = useState<{
+    mode: 'idle' | 'loading' | 'playing-ai' | 'playing-browser';
+    lang: SpeechLanguage;
+  }>({ mode: 'idle', lang: 'zh' });
   const [liveTranscript, setLiveTranscript] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState<VoiceResult | null>(null);
@@ -134,20 +136,34 @@ export function VoiceAssistantScreen({
     };
   }, []);
 
-  const readReplyAloud = (replyText: string) => {
-    void speakWithAiVoice(replyText, {
-      onLoading: () => {
-        if (mountedRef.current) setSpeechState('loading');
+  const readReplyAloud = (
+    replyText: string,
+    language: SpeechLanguage = 'zh'
+  ) => {
+    void speakWithAiVoice(
+      replyText,
+      {
+        onLoading: () => {
+          if (mountedRef.current) {
+            setSpeechState({ mode: 'loading', lang: language });
+          }
+        },
+        onStart: (source) => {
+          if (mountedRef.current) {
+            setSpeechState({
+              mode: source === 'ai' ? 'playing-ai' : 'playing-browser',
+              lang: language,
+            });
+          }
+        },
+        onEnd: () => {
+          if (mountedRef.current) {
+            setSpeechState({ mode: 'idle', lang: language });
+          }
+        },
       },
-      onStart: (source) => {
-        if (mountedRef.current) {
-          setSpeechState(source === 'ai' ? 'playing-ai' : 'playing-browser');
-        }
-      },
-      onEnd: () => {
-        if (mountedRef.current) setSpeechState('idle');
-      },
-    });
+      language
+    );
   };
 
   const finalizeRecording = async () => {
@@ -202,7 +218,7 @@ export function VoiceAssistantScreen({
     }
 
     stopSpeaking();
-    setSpeechState('idle');
+    setSpeechState({ mode: 'idle', lang: 'zh' });
     setShowPopup(false);
     setErrorMessage('');
     setLiveTranscript('');
@@ -283,20 +299,20 @@ export function VoiceAssistantScreen({
     }
   };
 
-  const handleToggleVoiceRead = () => {
+  const handleToggleVoiceRead = (language: SpeechLanguage) => {
     if (!result) return;
     unlockAudioPlayback();
-    if (speechState !== 'idle') {
+    if (speechState.mode !== 'idle' && speechState.lang === language) {
       stopSpeaking();
-      setSpeechState('idle');
+      setSpeechState({ mode: 'idle', lang: language });
       return;
     }
-    readReplyAloud(result.reply);
+    readReplyAloud(result.reply, language);
   };
 
   const handleAskAgain = () => {
     stopSpeaking();
-    setSpeechState('idle');
+    setSpeechState({ mode: 'idle', lang: 'zh' });
     setShowPopup(false);
     setErrorMessage('');
     setLiveTranscript('');
@@ -304,15 +320,30 @@ export function VoiceAssistantScreen({
     setResult(null);
   };
 
-  const isSpeaking = speechState !== 'idle';
-  const voiceButtonLabel =
-    speechState === 'loading'
-      ? '正在準備 AI 語音⋯⋯'
-      : speechState === 'playing-ai'
-        ? 'AI 語音回答中⋯⋯（點一下停止）'
-        : speechState === 'playing-browser'
-          ? '正在念給您聽⋯⋯（點一下停止）'
-          : '用 AI 語音念給我聽';
+  const getVoiceButtonState = (language: SpeechLanguage) => {
+    const isActive =
+      speechState.mode !== 'idle' && speechState.lang === language;
+    const langName = language === 'nan' ? '台語' : '中文';
+    if (!isActive) {
+      return {
+        active: false,
+        label: `用${langName} AI 語音念`,
+      };
+    }
+    if (speechState.mode === 'loading') {
+      return {
+        active: true,
+        label: `準備${langName}語音中⋯⋯`,
+      };
+    }
+    return {
+      active: true,
+      label: `${langName}念給您聽⋯⋯（停止）`,
+    };
+  };
+
+  const zhVoice = getVoiceButtonState('zh');
+  const nanVoice = getVoiceButtonState('nan');
 
   const lightStyle = result ? LIGHT_CONFIG[result.status] : null;
 
@@ -461,16 +492,29 @@ export function VoiceAssistantScreen({
               <div className="flex flex-col gap-gutter-sm pt-gutter-xs">
                 <button
                   type="button"
-                  onClick={handleToggleVoiceRead}
+                  onClick={() => handleToggleVoiceRead('zh')}
                   className={`w-full min-h-[56px] rounded-md font-label text-label-lg flex items-center justify-center gap-gutter-sm px-gutter-md hover:brightness-95 active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 ${lightStyle.button} ${lightStyle.ring}`}
                 >
                   <span
                     className="material-symbols-outlined text-headline-md shrink-0"
                     aria-hidden="true"
                   >
-                    {isSpeaking ? 'stop_circle' : 'record_voice_over'}
+                    {zhVoice.active ? 'stop_circle' : 'volume_up'}
                   </span>
-                  <span>{voiceButtonLabel}</span>
+                  <span>{zhVoice.label}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleToggleVoiceRead('nan')}
+                  className="w-full min-h-[56px] rounded-md bg-light-surface-container-lowest text-light-on-surface border-2 border-current/40 font-label text-label-lg flex items-center justify-center gap-gutter-sm px-gutter-md hover:bg-light-surface-container-low active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+                >
+                  <span
+                    className={`material-symbols-outlined text-headline-md shrink-0 ${lightStyle.textAccent}`}
+                    aria-hidden="true"
+                  >
+                    {nanVoice.active ? 'stop_circle' : 'record_voice_over'}
+                  </span>
+                  <span>{nanVoice.label}</span>
                 </button>
                 <button
                   type="button"
@@ -567,23 +611,37 @@ export function VoiceAssistantScreen({
             <div className="w-full flex flex-col gap-gutter-sm pt-gutter-xs">
               <button
                 type="button"
-                onClick={handleToggleVoiceRead}
+                onClick={() => handleToggleVoiceRead('zh')}
                 className={`w-full min-h-[56px] rounded-md font-label text-label-lg flex items-center justify-center gap-gutter-sm px-gutter-md hover:brightness-95 active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 ${lightStyle.button} ${lightStyle.ring}`}
               >
                 <span
                   className="material-symbols-outlined text-headline-md shrink-0"
                   aria-hidden="true"
                 >
-                  {isSpeaking ? 'stop_circle' : 'volume_up'}
+                  {zhVoice.active ? 'stop_circle' : 'volume_up'}
                 </span>
-                <span>{voiceButtonLabel}</span>
+                <span>{zhVoice.label}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleToggleVoiceRead('nan')}
+                className="w-full min-h-[56px] rounded-md bg-light-surface-container-lowest text-light-on-surface border-2 border-current/40 font-label text-label-lg flex items-center justify-center gap-gutter-sm px-gutter-md hover:bg-light-surface-container-low active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              >
+                <span
+                  className={`material-symbols-outlined text-headline-md shrink-0 ${lightStyle.textAccent}`}
+                  aria-hidden="true"
+                >
+                  {nanVoice.active ? 'stop_circle' : 'record_voice_over'}
+                </span>
+                <span>{nanVoice.label}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => {
                   stopSpeaking();
-                  setSpeechState('idle');
+                  setSpeechState({ mode: 'idle', lang: 'zh' });
                   setShowPopup(false);
                   onViewFullResult(result.status, result.title, result);
                 }}

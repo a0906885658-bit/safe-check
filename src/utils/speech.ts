@@ -1,3 +1,8 @@
+export type SpeechLanguage = 'zh' | 'nan';
+
+const AI_PLAYBACK_RATE = 1.12;
+const BROWSER_SPEECH_RATE = 1.0;
+
 let activeAudio: HTMLAudioElement | null = null;
 let activeAbort: AbortController | null = null;
 const audioUrlCache = new Map<string, string>();
@@ -110,14 +115,15 @@ function createAudioBlobUrl(base64: string, mimeType: string): string {
 export function speakText(
   text: string,
   onEnd?: () => void,
-  onError?: () => void
+  onError?: () => void,
+  lang: string = 'zh-TW'
 ): boolean {
   try {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'zh-TW';
-      utter.rate = 0.85;
+      utter.lang = lang;
+      utter.rate = BROWSER_SPEECH_RATE;
       utter.onend = () => {
         onEnd?.();
       };
@@ -142,7 +148,8 @@ export interface AiSpeechCallbacks {
 
 export async function speakWithAiVoice(
   text: string,
-  callbacks: AiSpeechCallbacks = {}
+  callbacks: AiSpeechCallbacks = {},
+  language: SpeechLanguage = 'zh'
 ): Promise<boolean> {
   const cleanText = text.replace(/[「」]/g, '').trim();
   if (!cleanText) {
@@ -152,10 +159,12 @@ export async function speakWithAiVoice(
 
   stopSpeaking();
   const runId = activeRunId;
+  const cacheKey = `${language}::${cleanText}`;
 
   const fallbackToBrowser = (): boolean => {
     if (runId !== activeRunId) return false;
-    const started = speakText(cleanText, callbacks.onEnd);
+    const browserLang = language === 'nan' ? 'nan-TW' : 'zh-TW';
+    const started = speakText(cleanText, callbacks.onEnd, undefined, browserLang);
     if (started) {
       callbacks.onStart?.('browser');
       return true;
@@ -169,6 +178,8 @@ export async function speakWithAiVoice(
     const audio = getSharedAudioElement();
     audio.src = url;
     audio.currentTime = 0;
+    audio.preservesPitch = true;
+    audio.playbackRate = AI_PLAYBACK_RATE;
 
     return new Promise<boolean>((resolve) => {
       const cleanup = () => {
@@ -206,7 +217,7 @@ export async function speakWithAiVoice(
     });
   };
 
-  const cachedUrl = audioUrlCache.get(cleanText);
+  const cachedUrl = audioUrlCache.get(cacheKey);
   if (cachedUrl) {
     const played = await playUrl(cachedUrl);
     if (played) return true;
@@ -221,7 +232,7 @@ export async function speakWithAiVoice(
   callbacks.onLoading?.();
   const controller = new AbortController();
   activeAbort = controller;
-  const timer = window.setTimeout(() => controller.abort(), 18000);
+  const timer = window.setTimeout(() => controller.abort(), 22000);
 
   try {
     const res = await fetch(endpoint, {
@@ -229,7 +240,7 @@ export async function speakWithAiVoice(
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ text: cleanText }),
+      body: JSON.stringify({ text: cleanText, language }),
       signal: controller.signal,
     });
 
@@ -251,7 +262,7 @@ export async function speakWithAiVoice(
       data.audioBase64,
       data.mimeType || 'audio/wav'
     );
-    audioUrlCache.set(cleanText, blobUrl);
+    audioUrlCache.set(cacheKey, blobUrl);
 
     const played = await playUrl(blobUrl);
     if (played) return true;
