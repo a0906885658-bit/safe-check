@@ -219,6 +219,44 @@ function buildCandidates(
   return candidates;
 }
 
+async function synthesizeWithIthuan(
+  tailo: string
+): Promise<{ audioBase64: string; mimeType: string } | null> {
+  const cleaned = tailo.trim();
+  if (!cleaned) return null;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const url = `https://hapsing.ithuan.tw/bangtsam?taibun=${encodeURIComponent(cleaned)}`;
+    const res = await fetch(url, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'SafeCheckApp/1.0 (+https://safe-check.vercel.app)',
+      },
+    });
+    if (!res.ok) {
+      console.error('Ithuan TTS HTTP error:', res.status);
+      return null;
+    }
+    const arrayBuf = await res.arrayBuffer();
+    if (!arrayBuf || arrayBuf.byteLength < 1024) {
+      console.error('Ithuan TTS returned empty/too-small audio:', arrayBuf?.byteLength);
+      return null;
+    }
+    return {
+      audioBase64: Buffer.from(arrayBuf).toString('base64'),
+      mimeType: 'audio/mpeg',
+    };
+  } catch (err) {
+    console.error('Ithuan TTS fetch failed:', err);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function POST(request: Request): Promise<Response> {
   const corsHeaders = getCorsHeaders(request);
 
@@ -256,6 +294,25 @@ export async function POST(request: Request): Promise<Response> {
     const converted = await translateToTaiwaneseTailo(baseText, apiKey);
     spokenText = converted.hanji;
     ttsInputText = converted.tailo || converted.hanji;
+
+    // Use authentic Taiwanese Hokkien TTS engine (意傳科技・媠聲) when we have Tâi-lô
+    if (converted.tailo) {
+      const ithuanAudio = await synthesizeWithIthuan(converted.tailo);
+      if (ithuanAudio) {
+        return jsonResponse(
+          {
+            audioBase64: ithuanAudio.audioBase64,
+            mimeType: ithuanAudio.mimeType,
+            model: 'ithuan-suisiann',
+            language: 'nan',
+            spokenText,
+            tailo: converted.tailo,
+          },
+          200,
+          corsHeaders
+        );
+      }
+    }
   }
 
   try {
