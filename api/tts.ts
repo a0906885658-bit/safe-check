@@ -97,7 +97,7 @@ async function convertToTaiwaneseHanji(
    - 趕快 → 緊
    - 知道 → 知影
    - 聽 → 聽
-3. 盡量簡短、自然、口語化，像親切的晚輩跟阿公阿媽講台語。`,
+3. 盡量簡短、自然、口語化、親切好懂，稱呼請保留「您」或「您好」（除非原文有寫阿公阿媽，否則不要自己加上）。`,
               },
             ],
           },
@@ -185,8 +185,8 @@ function buildCandidates(
 
   const stylePrompt =
     language === 'nan'
-      ? 'Speak strictly in authentic Taiwanese Hokkien (台灣閩南語 / 台語 / Southern Min), NOT Mandarin Chinese and NOT Mandarin with Taiwanese accent. Pronounce the Tâi-lô romanization naturally with Taiwanese tones. Warm, friendly, clear, and slightly brisk conversational pace.'
-      : 'warm, friendly, clear, and slightly brisk Taiwanese Mandarin voice speaking kindly to an elderly person';
+      ? 'authentic Taiwanese Hokkien (台灣閩南語 / 台語 / Southern Min), NOT Mandarin Chinese and NOT Mandarin with Taiwanese accent. Pronounce the Tâi-lô romanization naturally with Taiwanese tones. Warm, friendly, clear, and slightly brisk conversational pace.'
+      : 'warm, friendly, clear, and slightly brisk Taiwanese Mandarin voice';
 
   const legacyPrefix =
     language === 'nan'

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { IMAGES, type ScreenId } from '../data/anxinData';
 import { SafeImage } from '../components/SafeImage';
+import { VisualGuideModal } from '../components/VisualGuideModal';
 
 interface HomeScreenProps {
   onNavigate: (screen: ScreenId) => void;
@@ -26,7 +27,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             </span>
           </div>
           <h1 className="font-display text-display-lg-mobile text-light-on-surface text-balance">
-            您好！今天過得好嗎？
+            您好！想查什麼訊息？
           </h1>
         </div>
         <div className="w-24 h-24 rounded-full bg-light-surface-container-low border-2 border-light-outline-variant overflow-hidden shrink-0">
@@ -46,10 +47,10 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             className="material-symbols-outlined material-symbols-filled text-headline-md text-light-primary shrink-0"
             aria-hidden="true"
           >
-            spa
+            verified_user
           </span>
           <p className="font-body text-body-md text-light-on-surface text-pretty">
-            我是小幫手「阿安」，收到可疑影片先別慌，我陪您一起查查看！
+            收到不確定的訊息、截圖或連結先別急著轉傳，丟給阿安馬上幫您查真假！
           </p>
         </section>
 
@@ -69,10 +70,10 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             </span>
             <div className="flex flex-col min-w-0">
               <span className="font-headline text-headline-md text-light-on-primary">
-                我要查證影片
+                我要查證
               </span>
               <span className="font-body text-body-md text-light-on-primary/90">
-                貼上網址或上傳影片
+                貼上連結、文字或上傳截圖／影片
               </span>
             </div>
           </div>
@@ -106,7 +107,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                 用語音詢問
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                不用打字，用說的就能幫您查
+                不用打字，直接說出問題就能查
               </p>
             </div>
             <span
@@ -127,15 +128,15 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                 className="material-symbols-outlined material-symbols-filled text-headline-lg"
                 aria-hidden="true"
               >
-                help
+                photo_library
               </span>
             </span>
             <div className="flex-1 min-w-0">
               <h2 className="font-headline text-title-lg text-light-on-surface">
-                我不會操作，教教我
+                操作圖解（看圖就懂）
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                一步一步帶您看懂怎麼用
+                3 張圖片快速學會怎麼使用
               </p>
             </div>
             <span
@@ -164,7 +165,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                 查看查證紀錄
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                找回以前查過的影片結果
+                找回以前查過的結果與說明
               </p>
             </div>
             <span
@@ -177,24 +178,19 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         </section>
 
         <article className="rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
-          <header className="flex items-center justify-between gap-gutter-sm flex-wrap">
-            <div className="flex items-center gap-gutter-sm">
-              <span
-                className="material-symbols-outlined material-symbols-filled text-headline-md text-warning shrink-0"
-                aria-hidden="true"
-              >
-                tips_and_updates
-              </span>
-              <h2 className="font-headline text-title-lg text-light-on-surface">
-                今日防詐小提醒
-              </h2>
-            </div>
-            <span className="font-label text-label-md text-on-warning-container whitespace-nowrap">
-              每天看一眼
+          <header className="flex items-center gap-gutter-sm">
+            <span
+              className="material-symbols-outlined material-symbols-filled text-headline-md text-warning shrink-0"
+              aria-hidden="true"
+            >
+              tips_and_updates
             </span>
+            <h2 className="font-headline text-title-lg text-light-on-surface">
+              防詐重點提醒
+            </h2>
           </header>
           <p className="font-body text-body-lg text-light-on-surface text-pretty">
-            最近常有「名醫推薦神奇保健品」的假影片，其實是電腦合成的聲音喔！轉傳前先查一下最安心。
+            遇到「保證獲利、假冒名醫、要求匯款或提供驗證碼」的訊息，先停下來查證或撥打 165 反詐騙專線最安全。
           </p>
           <div className="pt-gutter-xs">
             <button
@@ -202,7 +198,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               onClick={() => onNavigate('scam-academy')}
               className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary underline underline-offset-4 hover:text-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"
             >
-              <span>去防詐小學堂看看怎麼分辨</span>
+              <span>查看辨識假影片重點</span>
               <span
                 className="material-symbols-outlined text-title-lg"
                 aria-hidden="true"
@@ -215,76 +211,13 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       </main>
 
       {guideOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="guide-modal-title"
-          className="fixed inset-0 z-30 bg-black/50 flex items-end justify-center p-gutter-md"
-          onClick={() => setGuideOpen(false)}
-        >
-          <div
-            className="w-full max-w-[400px] rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-gutter-sm">
-              <h2
-                id="guide-modal-title"
-                className="font-headline text-headline-md text-light-on-surface"
-              >
-                阿安教您怎麼查影片
-              </h2>
-              <button
-                type="button"
-                onClick={() => setGuideOpen(false)}
-                aria-label="關閉教學視窗"
-                className="w-12 h-12 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
-              >
-                <span
-                  className="material-symbols-outlined text-headline-md"
-                  aria-hidden="true"
-                >
-                  close
-                </span>
-              </button>
-            </div>
-            <ol className="flex flex-col gap-gutter-md">
-              <li className="flex items-start gap-gutter-sm">
-                <span className="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0 tabular-nums">
-                  1
-                </span>
-                <p className="font-body text-body-md text-light-on-surface">
-                  點選首頁綠色的「我要查證影片」大按鈕。
-                </p>
-              </li>
-              <li className="flex items-start gap-gutter-sm">
-                <span className="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0 tabular-nums">
-                  2
-                </span>
-                <p className="font-body text-body-md text-light-on-surface">
-                  把收到的影片連結貼上去，或是從手機選取影片。
-                </p>
-              </li>
-              <li className="flex items-start gap-gutter-sm">
-                <span className="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0 tabular-nums">
-                  3
-                </span>
-                <p className="font-body text-body-md text-light-on-surface">
-                  等幾秒鐘，看看紅黃綠燈結果，還可以按「聽我念出來」喔！
-                </p>
-              </li>
-            </ol>
-            <button
-              type="button"
-              onClick={() => {
-                setGuideOpen(false);
-                onNavigate('verify-video');
-              }}
-              className="w-full min-h-[56px] rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-light-primary"
-            >
-              我知道了，試試看
-            </button>
-          </div>
-        </div>
+        <VisualGuideModal
+          onClose={() => setGuideOpen(false)}
+          onFinish={() => {
+            setGuideOpen(false);
+            onNavigate('verify-video');
+          }}
+        />
       )}
     </div>
   );

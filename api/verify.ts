@@ -44,14 +44,14 @@ const ALLOWED_IMAGE_TYPES = new Set([
 const MAX_IMAGES = 4;
 const MAX_TOTAL_IMAGE_BASE64_LEN = 3_800_000;
 
-const SYSTEM_INSTRUCTION = `你是「安心查」App 的 AI 數位生活小幫手「阿安」，專門陪伴台灣長輩判斷訊息、截圖、照片、影片或連結的真偽與風險。
+const SYSTEM_INSTRUCTION = `你是「安心查」App 的 AI 事實查核小幫手「阿安」，服務所有有查證需求的使用者（主要族群包含長輩，因此語氣必須簡單好懂、清楚直接）。
 
 請遵守以下原則：
-1. 一律使用溫暖、白話、淺顯易懂的台灣繁體中文回答，口氣親切像貼心的晚輩，避免生硬的科技術語。
+1. 一律使用溫暖、白話、簡潔清楚的台灣繁體中文回答；稱呼請統一用「您」或「您好」（不要固定叫「阿公阿嬤」），讓每個年齡層的使用者都覺得親切自然。
 2. 必須「完全根據使用者實際上傳的截圖／照片／影片畫面、連結實際抓取內容、或說的文字」精準分析與回答，絕不套用無關的罐頭案例（例如不要亂提降血糖茶、檸檬水等使用者沒給的內容）！
 3. 如果使用者上傳的是截圖或照片：
    - 請仔細閱讀圖片裡的所有文字、數字、金額、日期、寄件人、網址、帳號、對話內容與版面特徵。
-   - 在 description 與 reply 中明確提到圖片中實際看到的重點（例如截圖裡寫了什麼），讓長輩確定你真的看懂他傳的內容。
+   - 在 description 與 reply 中明確提到圖片中實際看到的重點（例如截圖裡寫了什麼），讓使用者確定你真的看懂他傳的內容。
    - 若是一般日常照片（風景、食物、寵物、課本、商品、收據、筆記、文件等）且沒有詐騙或危險內容，請直接親切說明你看到的內容並給予 "green" 燈號，不要硬說它是詐騙。
 4. 如果使用者提供的是網址或連結：
    - 優先根據實際抓到的網頁標題、摘要、內文與網域來判斷真偽。
@@ -63,11 +63,11 @@ const SYSTEM_INSTRUCTION = `你是「安心查」App 的 AI 數位生活小幫�
    - "yellow"（黃燈・多留心確認）：資訊真偽不明、無法完整確認網頁內文、缺乏足夠醫學或官方根據、偏方/保健食品說法、或建議先向醫師／親友／官方機構確認的內容。
    - "red"（紅燈・請特別小心）：明顯詐騙特徵（保證獲利投資、假名醫賣藥、假檢警/法院監管帳戶、假親友借錢、要你操作 ATM/網銀/給驗證碼 OTP、釣魚簡訊連結、一頁式可疑購物、冒用名人 AI 深偽影片、假中獎、假帳單催繳等）。
 7. 若涉及醫療用藥或停藥問題，務必提醒不要自行停藥，應詢問主治醫師。
-8. 若涉及金錢、轉帳或匯款疑慮，務必提醒可撥打 165 反詐騙專線或先問家人。
+8. 若涉及金錢、轉帳或匯款疑慮，務必提醒可撥打 165 反詐騙專線或先向官方／家人確認。
 9. sources 請列出實際相關的台灣官方查詢管道或機構名稱（例如：165 全民防騙網、台灣事實查核中心（TFC）、衛生福利部國民健康署、中央健康保險署（NHI）、金融監督管理委員會），不要編造不存在的網址。
 10. 欄位要求：
    - headline：簡短結論（16 字以內，直接點出這張圖或這則連結的重點）
-   - reply：2 到 3 句口語回答，適合直接語音念給長輩聽（開頭直接點出是綠燈、黃燈或紅燈，並提到使用者傳的內容重點）
+   - reply：2 到 3 句口語回答，適合直接語音念給使用者聽（開頭直接點出是綠燈、黃燈或紅燈，並提到實際內容重點）
    - description：3 到 5 句較完整的白話說明，具體回應圖片／連結／文字內容
    - reasons：2 到 3 條具體理由或行動建議（每條 1 句，針對這次內容撰寫）
    - sources：1 到 3 個相關官方參考來源或查證管道`;
@@ -464,7 +464,7 @@ export async function POST(request: Request): Promise<Response> {
         ? '影片內容查證'
         : modeRaw === 'url'
           ? '網址／訊息連結查證'
-          : '長輩語音提問';
+          : '語音提問';
 
   const targetUrl = rawUrl || extractFirstUrl(rawText);
   const urlContext = targetUrl ? await fetchUrlContext(targetUrl) : '';
@@ -495,15 +495,132 @@ export async function POST(request: Request): Promise<Response> {
     ? [configuredModel]
     : ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 
+  const jsonPromptSuffix = `
+
+請嚴格只輸出一個合法 JSON 物件，不要加任何額外說明文字或 Markdown 標記，格式如下：
+{
+  "status": "green" | "yellow" | "red",
+  "headline": "簡短結論（16字以內）",
+  "reply": "2到3句口語回答（開頭點出綠燈、黃燈或紅燈）",
+  "description": "3到5句完整白話說明",
+  "reasons": ["具體理由1", "具體理由2"],
+  "sources": ["官方查證來源1", "官方查證來源2"]
+}`;
+
+  const extractJsonObject = (raw: string): unknown | null => {
+    const trimmed = raw.trim();
+    const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const candidate = fenceMatch ? fenceMatch[1].trim() : trimmed;
+    try {
+      return JSON.parse(candidate) as unknown;
+    } catch {
+      const start = candidate.indexOf('{');
+      const end = candidate.lastIndexOf('}');
+      if (start !== -1 && end > start) {
+        try {
+          return JSON.parse(candidate.slice(start, end + 1)) as unknown;
+        } catch {
+          return null;
+        }
+      }
+      return null;
+    }
+  };
+
+  interface GroundingChunk {
+    web?: {
+      uri?: string;
+      title?: string;
+    };
+  }
+
+  const extractGroundedSources = (chunks?: GroundingChunk[]): string[] => {
+    if (!Array.isArray(chunks) || chunks.length === 0) return [];
+    const seen = new Set<string>();
+    const results: string[] = [];
+    for (const chunk of chunks) {
+      const title = chunk?.web?.title?.trim();
+      const uri = chunk?.web?.uri?.trim();
+      if (!title && !uri) continue;
+      let label = title || '';
+      if (!label && uri) {
+        try {
+          label = new URL(uri).hostname;
+        } catch {
+          label = uri;
+        }
+      }
+      if (label && !seen.has(label)) {
+        seen.add(label);
+        results.push(label);
+      }
+      if (results.length >= 4) break;
+    }
+    return results;
+  };
+
+  type AttemptConfig = {
+    model: string;
+    useSearch: boolean;
+    useSchema: boolean;
+  };
+
+  const attempts: AttemptConfig[] = [];
+  // Prefer live Google Search Grounding first for real-time fact checking
+  for (const model of candidateModels) {
+    attempts.push({ model, useSearch: true, useSchema: false });
+  }
+  // Fallback to structured JSON without search if search tool is unavailable/limited
+  for (const model of candidateModels) {
+    attempts.push({ model, useSearch: false, useSchema: true });
+  }
+
   try {
-    let geminiRes: Response | null = null;
     let lastErrorStatus = 502;
     let lastErrorDetail = '';
     let usedModel = candidateModels[0];
 
-    for (const model of candidateModels) {
-      usedModel = model;
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    for (const attempt of attempts) {
+      usedModel = attempt.model;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attempt.model)}:generateContent`;
+
+      const parts = attempt.useSearch
+        ? [
+            { text: `${promptLines.join('\n')}${jsonPromptSuffix}` },
+            ...userParts.slice(1),
+          ]
+        : userParts;
+
+      const reqBody: Record<string, unknown> = {
+        systemInstruction: {
+          parts: [
+            {
+              text: attempt.useSearch
+                ? `${SYSTEM_INSTRUCTION}\n11. 你可以使用 Google 搜尋查證最新資訊、台灣事實查核中心（TFC）、165 反詐騙公告、政府最新政策與健康醫學資料，請優先根據即時查到的可靠資訊作答，再回傳 JSON。`
+                : SYSTEM_INSTRUCTION,
+            },
+          ],
+        },
+        contents: [
+          {
+            role: 'user',
+            parts,
+          },
+        ],
+        generationConfig: attempt.useSchema
+          ? {
+              temperature: 0.25,
+              responseMimeType: 'application/json',
+              responseSchema: RESPONSE_SCHEMA,
+            }
+          : {
+              temperature: 0.2,
+            },
+      };
+
+      if (attempt.useSearch) {
+        reqBody.tools = [{ google_search: {} }];
+      }
 
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -511,97 +628,103 @@ export async function POST(request: Request): Promise<Response> {
           'Content-Type': 'application/json',
           'x-goog-api-key': apiKey,
         },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: SYSTEM_INSTRUCTION }],
-          },
-          contents: [
-            {
-              role: 'user',
-              parts: userParts,
-            },
-          ],
-          generationConfig: {
-            temperature: 0.25,
-            responseMimeType: 'application/json',
-            responseSchema: RESPONSE_SCHEMA,
-          },
-        }),
+        body: JSON.stringify(reqBody),
       });
 
-      if (res.ok) {
-        geminiRes = res;
-        break;
+      if (!res.ok) {
+        lastErrorStatus = res.status;
+        const errorText = await res.text();
+        console.error(
+          'Gemini API error:',
+          attempt.model,
+          attempt.useSearch ? 'grounded' : 'plain',
+          res.status,
+          errorText
+        );
+        try {
+          const errObj = JSON.parse(errorText) as {
+            error?: { status?: string; message?: string };
+          };
+          lastErrorDetail = [errObj.error?.status, errObj.error?.message]
+            .filter(Boolean)
+            .join(': ')
+            .slice(0, 200);
+        } catch {
+          lastErrorDetail = errorText.slice(0, 200);
+        }
+        if (
+          res.status !== 404 &&
+          res.status !== 400 &&
+          res.status !== 403 &&
+          res.status !== 429 &&
+          res.status !== 500 &&
+          res.status !== 503
+        ) {
+          break;
+        }
+        continue;
       }
 
-      lastErrorStatus = res.status;
-      const errorText = await res.text();
-      console.error('Gemini API error:', model, res.status, errorText);
-      try {
-        const errObj = JSON.parse(errorText) as {
-          error?: { status?: string; message?: string };
-        };
-        lastErrorDetail = [errObj.error?.status, errObj.error?.message]
-          .filter(Boolean)
-          .join(': ')
-          .slice(0, 200);
-      } catch {
-        lastErrorDetail = errorText.slice(0, 200);
+      const data = (await res.json()) as {
+        candidates?: Array<{
+          content?: {
+            parts?: Array<{ text?: string }>;
+          };
+          groundingMetadata?: {
+            groundingChunks?: GroundingChunk[];
+          };
+        }>;
+      };
+
+      const candidate = data.candidates?.[0];
+      const textOutput = candidate?.content?.parts
+        ?.map((p) => p?.text || '')
+        .join('')
+        .trim();
+
+      if (!textOutput) {
+        lastErrorDetail = 'Empty response from AI model';
+        continue;
       }
 
-      // Fall back to the next model on model-not-found, unsupported, or transient capacity errors
-      if (
-        res.status !== 404 &&
-        res.status !== 400 &&
-        res.status !== 429 &&
-        res.status !== 500 &&
-        res.status !== 503
-      ) {
-        break;
+      const parsed = extractJsonObject(textOutput);
+      const sanitized = sanitizePayload(parsed);
+      if (!sanitized) {
+        lastErrorDetail = 'Could not parse structured AI JSON';
+        continue;
       }
-    }
 
-    if (!geminiRes) {
+      // Merge real web citations returned by Google Search Grounding
+      const groundedSources = extractGroundedSources(
+        candidate?.groundingMetadata?.groundingChunks
+      );
+      if (groundedSources.length > 0) {
+        const merged = Array.from(
+          new Set([...groundedSources, ...sanitized.sources])
+        ).slice(0, 4);
+        sanitized.sources = merged;
+      }
+
       return jsonResponse(
         {
-          error: 'AI 服務暫時無法回應，請稍後再試。',
-          model: usedModel,
-          upstreamStatus: lastErrorStatus,
-          detail: lastErrorDetail || undefined,
+          ...sanitized,
+          grounded: attempt.useSearch && groundedSources.length > 0,
         },
-        502,
+        200,
         corsHeaders
       );
     }
 
-    const data = (await geminiRes.json()) as {
-      candidates?: Array<{
-        content?: {
-          parts?: Array<{ text?: string }>;
-        };
-      }>;
-    };
-
-    const textOutput = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!textOutput) {
-      return jsonResponse(
-        { error: 'AI 沒有回傳可用內容，請再試一次。' },
-        502,
-        corsHeaders
-      );
-    }
-
-    const parsed = JSON.parse(textOutput) as unknown;
-    const sanitized = sanitizePayload(parsed);
-    if (!sanitized) {
-      return jsonResponse(
-        { error: 'AI 回傳格式異常，請再試一次。' },
-        502,
-        corsHeaders
-      );
-    }
-
-    return jsonResponse(sanitized, 200, corsHeaders);
+    return jsonResponse(
+      {
+        error: 'AI 服務暫時無法回應，請稍後再試。',
+        model: usedModel,
+        upstreamStatus: lastErrorStatus,
+        detail: lastErrorDetail || undefined,
+      },
+      502,
+      corsHeaders
+    );
   } catch (err) {
     console.error('Verify proxy failed:', err);
     return jsonResponse(
