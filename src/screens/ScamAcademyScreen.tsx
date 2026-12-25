@@ -5,20 +5,29 @@ import { SafeImage } from '../components/SafeImage';
 
 interface ScamAcademyScreenProps {
   onBack: () => void;
+  onQuizCorrect?: () => void;
 }
 
-export function ScamAcademyScreen({ onBack }: ScamAcademyScreenProps) {
+export function ScamAcademyScreen({
+  onBack,
+  onQuizCorrect,
+}: ScamAcademyScreenProps) {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [answerState, setAnswerState] = useState<'idle' | 'correct' | 'wrong'>(
     'idle'
   );
+  const [rewardedIds, setRewardedIds] = useState<string[]>([]);
 
   const currentQ = QUIZ_QUESTIONS[questionIndex];
 
   const handleAnswer = (idx: number, isCorrect: boolean) => {
     setSelectedIndex(idx);
     setAnswerState(isCorrect ? 'correct' : 'wrong');
+    if (isCorrect && !rewardedIds.includes(currentQ.id)) {
+      setRewardedIds((prev) => [...prev, currentQ.id]);
+      onQuizCorrect?.();
+    }
   };
 
   const handleNextQuestion = () => {

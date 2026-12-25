@@ -16,6 +16,7 @@ import {
 interface VoiceAssistantScreenProps {
   autoRead: boolean;
   onBack: () => void;
+  onVerified?: () => void;
   onViewFullResult: (
     status: VerifyStatus,
     title: string,
@@ -102,6 +103,7 @@ const LIGHT_CONFIG: Record<
 export function VoiceAssistantScreen({
   autoRead,
   onBack,
+  onVerified,
   onViewFullResult,
 }: VoiceAssistantScreenProps) {
   const [recording, setRecording] = useState(false);
@@ -193,6 +195,7 @@ export function VoiceAssistantScreen({
     setAnalyzing(false);
     setResult(nextResult);
     setShowPopup(true);
+    onVerified?.();
     if (autoRead) {
       readReplyAloud(nextResult.reply);
     }

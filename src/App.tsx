@@ -7,16 +7,20 @@ import { useEffect, useState } from 'react';
 import {
   DEFAULT_FAMILY,
   DEFAULT_HISTORY,
+  POINTS_REWARDS,
   STATUS_SUMMARY,
   formatCurrentTimeLabel,
   type FamilyMember,
   type FontSizeOption,
   type HistoryItem,
+  type PointLogItem,
   type ScreenId,
+  type UserRole,
   type VerifyStatus,
 } from './data/anxinData';
 import { BottomNav } from './components/BottomNav';
 import { CoverScreen } from './screens/CoverScreen';
+import { RoleSelectScreen } from './screens/RoleSelectScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { VerifyVideoScreen } from './screens/VerifyVideoScreen';
 import { VerifyResultScreen } from './screens/VerifyResultScreen';
@@ -36,7 +40,17 @@ const STORAGE_KEYS = {
   shareWarning: 'anxin_share_warning',
   autoNotifyFamily: 'anxin_auto_notify_family',
   familyMembers: 'anxin_family_members',
+  userRole: 'anxin_user_role',
+  points: 'anxin_points_v1',
+  pointLogs: 'anxin_point_logs_v1',
+  lastCheckIn: 'anxin_last_checkin_date',
+  guideRewarded: 'anxin_guide_rewarded',
 };
+
+function getTodayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 const BOTTOM_NAV_SCREENS: ScreenId[] = [
   'home',
@@ -107,6 +121,82 @@ export default function App() {
     readStoredJson<FamilyMember[]>(STORAGE_KEYS.familyMembers, DEFAULT_FAMILY)
   );
 
+  const [userRole, setUserRole] = useState<UserRole | null>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.userRole);
+      if (saved === 'senior' || saved === 'general' || saved === 'family') {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  });
+
+  const [points, setPoints] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.points);
+      const num = raw ? Number(raw) : 0;
+      return Number.isFinite(num) && num >= 0 ? num : 0;
+    } catch {
+      return 0;
+    }
+  });
+
+  const [pointLogs, setPointLogs] = useState<PointLogItem[]>(() =>
+    readStoredJson<PointLogItem[]>(STORAGE_KEYS.pointLogs, [])
+  );
+
+  const [pointsToast, setPointsToast] = useState('');
+
+  const awardPoints = (amount: number, label: string) => {
+    setPoints((prev) => prev + amount);
+    setPointLogs((prev) =>
+      [
+        {
+          id: `pt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          label,
+          amount,
+          time: formatCurrentTimeLabel(),
+        },
+        ...prev,
+      ].slice(0, 20)
+    );
+    setPointsToast(`${label}！獲得 +${amount} 點`);
+  };
+
+  useEffect(() => {
+    if (!pointsToast) return;
+    const t = window.setTimeout(() => setPointsToast(''), 2800);
+    return () => window.clearTimeout(t);
+  }, [pointsToast]);
+
+  useEffect(() => {
+    try {
+      if (userRole) {
+        localStorage.setItem(STORAGE_KEYS.userRole, userRole);
+      }
+    } catch {
+      // ignore
+    }
+  }, [userRole]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.points, String(points));
+    } catch {
+      // ignore
+    }
+  }, [points]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.pointLogs, JSON.stringify(pointLogs));
+    } catch {
+      // ignore
+    }
+  }, [pointLogs]);
+
   useEffect(() => {
     const html = document.documentElement;
     html.classList.remove(
@@ -173,6 +263,47 @@ export default function App() {
     setPreviousScreen(screen);
     setScreen(next);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+    if (next === 'home') {
+      try {
+        const today = getTodayKey();
+        if (localStorage.getItem(STORAGE_KEYS.lastCheckIn) !== today) {
+          localStorage.setItem(STORAGE_KEYS.lastCheckIn, today);
+          awardPoints(POINTS_REWARDS.dailyCheckIn, '每日安心簽到');
+        }
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const handleSelectRole = (role: UserRole) => {
+    setUserRole(role);
+    if (role === 'senior') {
+      setFontSize('xlarge');
+      setAutoRead(true);
+      setShareWarning(true);
+      navigateTo('home');
+      return;
+    }
+    if (role === 'general') {
+      setFontSize('standard');
+      setAutoRead(false);
+      navigateTo('home');
+      return;
+    }
+    navigateTo('family-help');
+  };
+
+  const handleGuideComplete = () => {
+    try {
+      if (localStorage.getItem(STORAGE_KEYS.guideRewarded) !== 'true') {
+        localStorage.setItem(STORAGE_KEYS.guideRewarded, 'true');
+        awardPoints(POINTS_REWARDS.guideComplete, '完成操作圖解');
+      }
+    } catch {
+      // ignore
+    }
   };
 
   const handleSubmitVerification = (
@@ -192,6 +323,7 @@ export default function App() {
       analysis,
     };
     setHistory((prev) => [newRecord, ...prev].slice(0, 20));
+    awardPoints(POINTS_REWARDS.verify, '完成查證任務');
     navigateTo('verify-result');
   };
 
@@ -244,9 +376,30 @@ export default function App() {
   return (
     <div className="min-h-screen w-full flex justify-center bg-[#F4ECD2] max-[440px]:bg-light-surface">
       <div className="w-full max-w-[420px] min-h-screen bg-light-surface text-light-on-surface relative sm:border-x sm:border-light-outline-variant/60">
-        {screen === 'cover' && <CoverScreen onNavigate={navigateTo} />}
+        {screen === 'cover' && (
+          <CoverScreen
+            onNavigate={navigateTo}
+            onGuideComplete={handleGuideComplete}
+          />
+        )}
 
-        {screen === 'home' && <HomeScreen onNavigate={navigateTo} />}
+        {screen === 'role-select' && (
+          <RoleSelectScreen
+            currentRole={userRole}
+            onSelectRole={handleSelectRole}
+            onBack={() => navigateTo('cover')}
+          />
+        )}
+
+        {screen === 'home' && (
+          <HomeScreen
+            userRole={userRole}
+            points={points}
+            pointLogs={pointLogs}
+            onNavigate={navigateTo}
+            onGuideComplete={handleGuideComplete}
+          />
+        )}
 
         {screen === 'verify-video' && (
           <VerifyVideoScreen
@@ -291,16 +444,26 @@ export default function App() {
           <VoiceAssistantScreen
             autoRead={autoRead}
             onBack={() => navigateTo('home')}
+            onVerified={() =>
+              awardPoints(POINTS_REWARDS.verify, '完成語音查證')
+            }
             onViewFullResult={handleViewResult}
           />
         )}
 
         {screen === 'scam-academy' && (
-          <ScamAcademyScreen onBack={() => navigateTo('home')} />
+          <ScamAcademyScreen
+            onBack={() => navigateTo('home')}
+            onQuizCorrect={() =>
+              awardPoints(POINTS_REWARDS.quizCorrect, '防詐測驗答對')
+            }
+          />
         )}
 
         {screen === 'settings' && (
           <SettingsScreen
+            userRole={userRole}
+            points={points}
             fontSize={fontSize}
             autoRead={autoRead}
             shareWarning={shareWarning}
@@ -338,6 +501,22 @@ export default function App() {
 
         {showBottomNav && (
           <BottomNav currentScreen={screen} onNavigate={navigateTo} />
+        )}
+
+        {pointsToast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] max-w-[380px] w-[calc(100%-32px)] rounded-full bg-warning text-on-warning px-gutter-md py-gutter-sm shadow-lg flex items-center justify-center gap-gutter-xs font-label text-label-md"
+          >
+            <span
+              className="material-symbols-outlined material-symbols-filled text-title-lg shrink-0"
+              aria-hidden="true"
+            >
+              stars
+            </span>
+            <span className="truncate">{pointsToast}</span>
+          </div>
         )}
       </div>
     </div>

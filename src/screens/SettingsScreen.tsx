@@ -2,11 +2,14 @@ import type {
   FamilyMember,
   FontSizeOption,
   ScreenId,
+  UserRole,
 } from '../data/anxinData';
 import { PageHeader } from '../components/PageHeader';
 import { ToggleSwitch } from '../components/ToggleSwitch';
 
 interface SettingsScreenProps {
+  userRole: UserRole | null;
+  points: number;
   fontSize: FontSizeOption;
   autoRead: boolean;
   shareWarning: boolean;
@@ -49,6 +52,8 @@ const FONT_OPTIONS: {
 ];
 
 export function SettingsScreen({
+  userRole,
+  points,
   fontSize,
   autoRead,
   shareWarning,
@@ -61,12 +66,41 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const currentFont =
     FONT_OPTIONS.find((opt) => opt.id === fontSize) || FONT_OPTIONS[1];
+  const roleDisplay =
+    userRole === 'senior'
+      ? '長者模式（大字＋自動朗讀）'
+      : userRole === 'general'
+        ? '年輕人／一般模式'
+        : userRole === 'family'
+          ? '家屬協助模式'
+          : '尚未選擇身份';
 
   return (
     <div className="min-h-screen flex flex-col pb-28 bg-light-surface">
       <PageHeader title="個人設定" backLabel="返回首頁" onBack={onBack} />
 
       <main className="px-page-margin flex flex-col gap-gutter-lg flex-1">
+        <section className="rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <span className="font-headline text-title-lg text-light-on-surface">
+              目前使用身份
+            </span>
+            <span className="font-label text-label-md text-warning tabular-nums">
+              {points} 點
+            </span>
+          </div>
+          <p className="font-body text-body-md text-light-on-surface-variant">
+            {roleDisplay}
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('role-select')}
+            className="w-full min-h-[52px] rounded-md bg-light-surface-container-lowest border-2 border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors"
+          >
+            重新選擇身份（長者／年輕人／家屬）
+          </button>
+        </section>
+
         <section className="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
           <div className="flex items-center gap-gutter-sm">
             <span

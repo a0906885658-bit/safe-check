@@ -9,6 +9,7 @@ import type { VerifyAnalysis } from '../utils/aiVerify';
 
 export type ScreenId =
   | 'cover'
+  | 'role-select'
   | 'home'
   | 'verify-video'
   | 'verify-result'
@@ -18,6 +19,8 @@ export type ScreenId =
   | 'settings'
   | 'family-help'
   | 'verify-history';
+
+export type UserRole = 'senior' | 'general' | 'family';
 
 export type VerifyStatus = 'green' | 'yellow' | 'red';
 
@@ -337,6 +340,50 @@ export function evaluateVoiceTranscript(text: string): {
     title,
     reply:
       '「這是紅燈喔！這類說法很可能是電腦合成或誇大不實的假訊息，先別急著購買、匯款或轉傳，可以請家人幫忙再確認一次！」',
+  };
+}
+
+export interface PointLogItem {
+  id: string;
+  label: string;
+  amount: number;
+  time: string;
+}
+
+export const POINTS_REWARDS = {
+  dailyCheckIn: 5,
+  verify: 10,
+  quizCorrect: 15,
+  guideComplete: 5,
+} as const;
+
+export function getPointTier(points: number): {
+  title: string;
+  nextTitle: string;
+  nextTarget: number;
+  progressPercent: number;
+} {
+  if (points >= 100) {
+    return {
+      title: '安心守護大師',
+      nextTitle: '已達最高等級',
+      nextTarget: 100,
+      progressPercent: 100,
+    };
+  }
+  if (points >= 50) {
+    return {
+      title: '防詐小達人',
+      nextTitle: '安心守護大師',
+      nextTarget: 100,
+      progressPercent: Math.min(100, Math.round(((points - 50) / 50) * 100)),
+    };
+  }
+  return {
+    title: '新手守護者',
+    nextTitle: '防詐小達人',
+    nextTarget: 50,
+    progressPercent: Math.min(100, Math.round((points / 50) * 100)),
   };
 }
 
