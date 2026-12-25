@@ -12,6 +12,7 @@ import { VisualGuideModal } from '../components/VisualGuideModal';
 
 interface HomeScreenProps {
   userRole: UserRole | null;
+  seniorVerified: boolean;
   points: number;
   pointLogs: PointLogItem[];
   onNavigate: (screen: ScreenId) => void;
@@ -20,6 +21,7 @@ interface HomeScreenProps {
 
 export function HomeScreen({
   userRole,
+  seniorVerified,
   points,
   pointLogs,
   onNavigate,
@@ -28,10 +30,11 @@ export function HomeScreen({
   const [guideOpen, setGuideOpen] = useState(false);
   const [pointsOpen, setPointsOpen] = useState(false);
 
+  const isSeniorPointsEligible = userRole === 'senior' && seniorVerified;
   const tier = getPointTier(points);
   const roleLabel =
-    userRole === 'senior'
-      ? '長者模式'
+    isSeniorPointsEligible
+      ? '已驗證長者'
       : userRole === 'general'
         ? '一般模式'
         : userRole === 'family'
@@ -77,34 +80,48 @@ export function HomeScreen({
       </header>
 
       <main className="px-page-margin flex flex-col gap-gutter-lg flex-1">
-        <button
-          type="button"
-          onClick={() => setPointsOpen(true)}
-          className="w-full rounded-xl bg-warning-container text-on-warning-container border-2 border-warning px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:brightness-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning"
-        >
-          <div className="flex items-center gap-gutter-sm min-w-0">
+        {isSeniorPointsEligible ? (
+          <button
+            type="button"
+            onClick={() => setPointsOpen(true)}
+            className="w-full rounded-xl bg-warning-container text-on-warning-container border-2 border-warning px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:brightness-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning"
+          >
+            <div className="flex items-center gap-gutter-sm min-w-0">
+              <span
+                className="material-symbols-outlined material-symbols-filled text-headline-lg text-warning shrink-0"
+                aria-hidden="true"
+              >
+                stars
+              </span>
+              <div className="flex flex-col text-left min-w-0">
+                <span className="font-headline text-title-lg leading-tight tabular-nums">
+                  長者專屬集點：{points} 點
+                </span>
+                <span className="font-body text-body-md leading-tight truncate">
+                  {tier.title}・已完成 65+ 驗證（點我看集點卡）
+                </span>
+              </div>
+            </div>
             <span
-              className="material-symbols-outlined material-symbols-filled text-headline-lg text-warning shrink-0"
+              className="material-symbols-outlined text-headline-md shrink-0"
               aria-hidden="true"
             >
-              stars
+              chevron_right
             </span>
-            <div className="flex flex-col text-left min-w-0">
-              <span className="font-headline text-title-lg leading-tight tabular-nums">
-                安心集點：{points} 點
-              </span>
-              <span className="font-body text-body-md leading-tight truncate">
-                目前等級：{tier.title}（點我看集點卡）
-              </span>
-            </div>
-          </div>
-          <span
-            className="material-symbols-outlined text-headline-md shrink-0"
-            aria-hidden="true"
-          >
-            chevron_right
-          </span>
-        </button>
+          </button>
+        ) : (
+          <section className="rounded-xl bg-light-surface-container text-light-on-surface border-2 border-light-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span
+              className="material-symbols-outlined text-headline-md text-light-primary shrink-0"
+              aria-hidden="true"
+            >
+              shield
+            </span>
+            <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+              目前為<strong>{userRole === 'family' ? '家屬協助' : '一般使用者'}</strong>模式：查證與語音功能完整開放；安心集點僅限 <strong>65 歲以上已驗證長者</strong>專屬使用。
+            </p>
+          </section>
+        )}
 
         <section className="rounded-xl bg-light-surface-container-low border-2 border-light-outline-variant px-gutter-md py-gutter-md flex items-center gap-gutter-sm">
           <span
@@ -137,7 +154,9 @@ export function HomeScreen({
                 我要查證
               </span>
               <span className="font-body text-body-md text-light-on-primary/90">
-                貼上連結、文字或上傳截圖／影片（+{POINTS_REWARDS.verify}點）
+                {isSeniorPointsEligible
+                  ? `貼上連結、文字或上傳截圖／影片（+${POINTS_REWARDS.verify}點）`
+                  : '貼上連結、文字或上傳截圖／影片'}
               </span>
             </div>
           </div>
@@ -262,7 +281,11 @@ export function HomeScreen({
               onClick={() => onNavigate('scam-academy')}
               className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary underline underline-offset-4 hover:text-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"
             >
-              <span>查看辨識假影片重點與測驗（+{POINTS_REWARDS.quizCorrect}點）</span>
+              <span>
+                {isSeniorPointsEligible
+                  ? `查看辨識假影片重點與測驗（+${POINTS_REWARDS.quizCorrect}點）`
+                  : '查看辨識假影片重點與測驗'}
+              </span>
               <span
                 className="material-symbols-outlined text-title-lg"
                 aria-hidden="true"

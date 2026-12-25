@@ -15,6 +15,7 @@ import {
   type HistoryItem,
   type PointLogItem,
   type ScreenId,
+  type SeniorVerification,
   type UserRole,
   type VerifyStatus,
 } from './data/anxinData';
@@ -41,10 +42,11 @@ const STORAGE_KEYS = {
   autoNotifyFamily: 'anxin_auto_notify_family',
   familyMembers: 'anxin_family_members',
   userRole: 'anxin_user_role',
-  points: 'anxin_points_v1',
-  pointLogs: 'anxin_point_logs_v1',
-  lastCheckIn: 'anxin_last_checkin_date',
-  guideRewarded: 'anxin_guide_rewarded',
+  seniorVerified: 'anxin_senior_verified_v1',
+  points: 'anxin_senior_points_v1',
+  pointLogs: 'anxin_senior_point_logs_v1',
+  lastCheckIn: 'anxin_senior_last_checkin_date',
+  guideRewarded: 'anxin_senior_guide_rewarded',
 };
 
 function getTodayKey(): string {
@@ -133,6 +135,10 @@ export default function App() {
     return null;
   });
 
+  const [seniorVerified, setSeniorVerified] = useState<SeniorVerification | null>(
+    () => readStoredJson<SeniorVerification | null>(STORAGE_KEYS.seniorVerified, null)
+  );
+
   const [points, setPoints] = useState<number>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.points);
@@ -149,7 +155,17 @@ export default function App() {
 
   const [pointsToast, setPointsToast] = useState('');
 
-  const awardPoints = (amount: number, label: string) => {
+  const isSeniorPointsEligible =
+    userRole === 'senior' && seniorVerified !== null;
+
+  const awardPoints = (
+    amount: number,
+    label: string,
+    forceSeniorEligible = false
+  ) => {
+    if (!forceSeniorEligible && !isSeniorPointsEligible) {
+      return;
+    }
     setPoints((prev) => prev + amount);
     setPointLogs((prev) =>
       [
@@ -162,8 +178,21 @@ export default function App() {
         ...prev,
       ].slice(0, 20)
     );
-    setPointsToast(`${label}！獲得 +${amount} 點`);
+    setPointsToast(`${label}！長者專屬 +${amount} 點`);
   };
+
+  useEffect(() => {
+    try {
+      if (seniorVerified) {
+        localStorage.setItem(
+          STORAGE_KEYS.seniorVerified,
+          JSON.stringify(seniorVerified)
+        );
+      }
+    } catch {
+      // ignore
+    }
+  }, [seniorVerified]);
 
   useEffect(() => {
     if (!pointsToast) return;
@@ -258,18 +287,18 @@ export default function App() {
     }
   }, [familyMembers]);
 
-  const navigateTo = (next: ScreenId) => {
+  const navigateTo = (next: ScreenId, allowSeniorCheckIn = false) => {
     stopSpeaking();
     setPreviousScreen(screen);
     setScreen(next);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
-    if (next === 'home') {
+    if (next === 'home' && (allowSeniorCheckIn || isSeniorPointsEligible)) {
       try {
         const today = getTodayKey();
         if (localStorage.getItem(STORAGE_KEYS.lastCheckIn) !== today) {
           localStorage.setItem(STORAGE_KEYS.lastCheckIn, today);
-          awardPoints(POINTS_REWARDS.dailyCheckIn, '每日安心簽到');
+          awardPoints(POINTS_REWARDS.dailyCheckIn, '每日安心簽到', true);
         }
       } catch {
         // ignore
@@ -277,15 +306,17 @@ export default function App() {
     }
   };
 
-  const handleSelectRole = (role: UserRole) => {
+  const handleSelectSeniorVerified = (verification: SeniorVerification) => {
+    setSeniorVerified(verification);
+    setUserRole('senior');
+    setFontSize('xlarge');
+    setAutoRead(true);
+    setShareWarning(true);
+    navigateTo('home', true);
+  };
+
+  const handleSelectRole = (role: 'general' | 'family') => {
     setUserRole(role);
-    if (role === 'senior') {
-      setFontSize('xlarge');
-      setAutoRead(true);
-      setShareWarning(true);
-      navigateTo('home');
-      return;
-    }
     if (role === 'general') {
       setFontSize('standard');
       setAutoRead(false);
@@ -296,6 +327,7 @@ export default function App() {
   };
 
   const handleGuideComplete = () => {
+    if (!isSeniorPointsEligible) return;
     try {
       if (localStorage.getItem(STORAGE_KEYS.guideRewarded) !== 'true') {
         localStorage.setItem(STORAGE_KEYS.guideRewarded, 'true');
@@ -386,6 +418,8 @@ export default function App() {
         {screen === 'role-select' && (
           <RoleSelectScreen
             currentRole={userRole}
+            seniorVerified={seniorVerified}
+            onSelectSeniorVerified={handleSelectSeniorVerified}
             onSelectRole={handleSelectRole}
             onBack={() => navigateTo('cover')}
           />
@@ -394,6 +428,7 @@ export default function App() {
         {screen === 'home' && (
           <HomeScreen
             userRole={userRole}
+            seniorVerified={seniorVerified !== null}
             points={points}
             pointLogs={pointLogs}
             onNavigate={navigateTo}
@@ -463,6 +498,7 @@ export default function App() {
         {screen === 'settings' && (
           <SettingsScreen
             userRole={userRole}
+            seniorVerified={seniorVerified}
             points={points}
             fontSize={fontSize}
             autoRead={autoRead}

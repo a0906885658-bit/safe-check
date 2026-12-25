@@ -22,6 +22,15 @@ export type ScreenId =
 
 export type UserRole = 'senior' | 'general' | 'family';
 
+export interface SeniorVerification {
+  rocYear: number;
+  adYear: number;
+  age: number;
+  verifiedAt: string;
+}
+
+export const SENIOR_MIN_AGE = 65;
+
 export type VerifyStatus = 'green' | 'yellow' | 'red';
 
 export type FontSizeOption = 'standard' | 'large' | 'xlarge';

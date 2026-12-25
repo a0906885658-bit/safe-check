@@ -2,6 +2,7 @@ import type {
   FamilyMember,
   FontSizeOption,
   ScreenId,
+  SeniorVerification,
   UserRole,
 } from '../data/anxinData';
 import { PageHeader } from '../components/PageHeader';
@@ -9,6 +10,7 @@ import { ToggleSwitch } from '../components/ToggleSwitch';
 
 interface SettingsScreenProps {
   userRole: UserRole | null;
+  seniorVerified: SeniorVerification | null;
   points: number;
   fontSize: FontSizeOption;
   autoRead: boolean;
@@ -53,6 +55,7 @@ const FONT_OPTIONS: {
 
 export function SettingsScreen({
   userRole,
+  seniorVerified,
   points,
   fontSize,
   autoRead,
@@ -66,13 +69,14 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const currentFont =
     FONT_OPTIONS.find((opt) => opt.id === fontSize) || FONT_OPTIONS[1];
+  const isSeniorPointsEligible = userRole === 'senior' && seniorVerified !== null;
   const roleDisplay =
-    userRole === 'senior'
-      ? '長者模式（大字＋自動朗讀）'
+    isSeniorPointsEligible
+      ? `已驗證長者（民國 ${seniorVerified.rocYear} 年生・約 ${seniorVerified.age} 歲）`
       : userRole === 'general'
-        ? '年輕人／一般模式'
+        ? '年輕人／一般模式（不含長者點數）'
         : userRole === 'family'
-          ? '家屬協助模式'
+          ? '家屬協助模式（不含長者點數）'
           : '尚未選擇身份';
 
   return (
@@ -85,9 +89,11 @@ export function SettingsScreen({
             <span className="font-headline text-title-lg text-light-on-surface">
               目前使用身份
             </span>
-            <span className="font-label text-label-md text-warning tabular-nums">
-              {points} 點
-            </span>
+            {isSeniorPointsEligible && (
+              <span className="font-label text-label-md text-warning tabular-nums">
+                長者點數：{points} 點
+              </span>
+            )}
           </div>
           <p className="font-body text-body-md text-light-on-surface-variant">
             {roleDisplay}
